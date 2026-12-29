@@ -1,0 +1,26 @@
+{
+    "name": "your-company/email-builder",
+    "description": "Coding-standards tooling for the Easy Email Builder Lite plugin.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.9",
+        "wp-coding-standards/wpcs": "^3.1",
+        "automattic/vipwpcs": "^3.0",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "scripts": {
+        "phpcs": "phpcs",
+        "phpcbf": "phpcbf"
+    },
+    "scripts-descriptions": {
+        "phpcs": "Check the plugin against WordPress + WordPress-VIP-Go coding standards (see phpcs.xml.dist).",
+        "phpcbf": "Auto-fix what phpcs can safely fix automatically."
+    }
+}

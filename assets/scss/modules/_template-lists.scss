@@ -1,0 +1,55 @@
+.eb-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+a.button.eb-icon-btn,
+a.eb-icon-btn.button-small {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  vertical-align: middle;
+
+  & .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    line-height: 1;
+  }
+}
+
+a.eb-icon-btn-danger {
+  color: var(--danger, #D6483F);
+  border-color: #f0d6d4;
+
+  &:hover {
+    color: #fff;
+    background: var(--danger, #D6483F);
+    border-color: var(--danger, #D6483F);
+  }
+}
+
+.eb-badge-html {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: #6D5BD0;
+  background: #EEEBFB;
+  padding: 2px 6px;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+// Phone layout: WordPress shows one column with a toggle for the rest; the fixed widths must not apply.
+@media screen and (max-width: 782px) {
+  .eb-list-table th[style] { width: auto !important; }
+  .eb-list-table tr > .column-primary,
+  .eb-list-table tr.is-expanded > td { flex: 1 0 100%; box-sizing: border-box; }
+  .eb-list-table td .eb-row-actions { justify-content: flex-start; }
+}

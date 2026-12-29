@@ -1,0 +1,10 @@
+/*
+ * No custom @font-face is loaded — the builder intentionally uses the
+ * system font stack defined in _variable.scss (:root) so its typography
+ * matches native wp-admin chrome and avoids an extra network request in
+ * the admin area.
+ *
+ * This file is kept as its own module so a future release can drop in
+ * brand webfonts (via @font-face + postcss-preset-env autoprefixing)
+ * without touching the build pipeline or any other module.
+ */

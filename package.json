@@ -1,0 +1,42 @@
+{
+    "name": "easy-email-builder-lite",
+    "version": "1.0.0",
+    "description": "Create, manage, and customize email templates for WordPress and supported plugins.",
+    "main": "postcss.config.js",
+    "scripts": {
+        "build": "npm run css:build && npm run scss:build && npm run fonts:copy && npm run js:build",
+        "build:css": "npm run css:build",
+        "build:js": "wp-scripts build assets/js/eb-script.js assets/js/eb-settings.js assets/js/eb-email-settings.js --output-path=assets/build/js",
+        "build:fonts": "node -e \"const f=require('fs');if(!f.existsSync('assets/fonts'))process.exit(0);f.mkdirSync('assets/build/fonts',{recursive:true});f.cpSync('assets/fonts','assets/build/fonts',{recursive:true})\"",
+        "watch": "sass --no-source-map --style=compressed --watch assets/scss/admin.scss assets/build/css/eb-style.min.css",
+        "watch:js": "wp-scripts start assets/js/eb-script.js assets/js/eb-settings.js assets/js/eb-email-settings.js --output-path=assets/build/js",
+        "css:build": "sass --no-source-map --style=expanded assets/scss/admin.scss | postcss --output assets/build/css/eb-style.min.css",
+        "js:build": "wp-scripts build assets/js/eb-script.js assets/js/eb-settings.js assets/js/eb-email-settings.js --output-path=assets/build/js",
+        "js:start": "wp-scripts start assets/js/eb-script.js assets/js/eb-settings.js assets/js/eb-email-settings.js --output-path=assets/build/js",
+        "fonts:copy": "node -e \"const f=require('fs');if(!f.existsSync('assets/fonts'))process.exit(0);f.mkdirSync('assets/build/fonts',{recursive:true});f.cpSync('assets/fonts','assets/build/fonts',{recursive:true})\"",
+        "scss:build": "sass --no-source-map --style=compressed --load-path=assets/scss assets/scss/index.scss assets/build/css/eb-email-settings.min.css",
+        "scss:watch": "sass --no-source-map --style=compressed --load-path=assets/scss assets/scss/index.scss assets/build/css/eb-email-settings.min.css --watch"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "devDependencies": {
+        "@wordpress/scripts": "^30.0.0",
+        "autoprefixer": "^10.4.20",
+        "cssnano": "^7.0.6",
+        "postcss": "^8.4.49",
+        "postcss-cli": "^11.0.0",
+        "postcss-custom-media": "^11.0.5",
+        "postcss-each": "^1.1.0",
+        "postcss-import": "^15.1.0",
+        "postcss-mixins": "^11.0.3",
+        "postcss-nested": "^7.0.2",
+        "postcss-partial-import": "^4.1.0",
+        "postcss-preset-env": "^10.1.1",
+        "postcss-simple-vars": "^7.0.1",
+        "sass": "^1.83.4"
+    },
+    "dependencies": {
+        "sweetalert2": "^11.26.25"
+    }
+}

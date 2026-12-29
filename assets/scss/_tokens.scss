@@ -1,0 +1,21 @@
+:root {
+  --white: #fff;
+  --panel-bg: #fff;
+  --app-bg: #f0f2f5;
+  --border: #e2e5ea;
+  --border-strong: #d2d6dd;
+  --ink: #171b21;
+  --ink-muted: #6b7280;
+  --accent: #0e7c66;
+  --accent-dark: #0a5f4f;
+  --accent-soft: #e4f3ef;
+  --accent-text: #fff;
+  --danger: #d6483f;
+  --radius: 8px;
+  --radius-sm: 4px;
+}
+
+$bp-md: 768px;
+
+$container: 1120px;
+$gutter: 24px;

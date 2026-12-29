@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="229" height="285" viewBox="0 0 480 300">
+  <rect width="480" height="300" fill="#F0F2F5"/>
+  <rect x="28" y="24" width="424" height="252" rx="18" fill="#FFFFFF"/>
+  <rect x="28" y="24" width="424" height="54" rx="18" fill="#0E7C66"/>
+  <rect x="28" y="62" width="424" height="16" fill="#0E7C66"/>
+  <text x="52" y="59" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Your Brand</text>
+  <text x="52" y="132" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#171B21">Account email</text>
+  <rect x="52" y="154" width="270" height="10" rx="5" fill="#E2E5EA"/>
+  <rect x="52" y="176" width="340" height="10" rx="5" fill="#E2E5EA"/>
+  <rect x="52" y="198" width="220" height="10" rx="5" fill="#E2E5EA"/>
+  <rect x="52" y="226" width="150" height="34" rx="17" fill="#0E7C66"/>
+  <text x="78" y="248" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Continue</text>
+  <g transform="translate(360 210)" fill="none" stroke="#0E7C66" stroke-width="8">
+    <rect x="0" y="0" width="70" height="52" rx="8"/>
+    <path d="M2 6 35 32 68 6"/>
+  </g>
+</svg>
