@@ -41,7 +41,7 @@ $eeblite_theme_active  = ( 'wp' === $eeblite_theme['scheme'] || isset( $eeblite_
 	<span class="eb-scheme-card__body">
 		<span class="eb-scheme-card__name">
 			<?php
-			echo esc_html( sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'WordPress (%s)', 'easy-email-builder-lite' ), $eeblite_theme_wp['label'] ) );
+			echo esc_html( sprintf( /* translators: %s: name of the admin colour scheme. */ __( 'WordPress (%s)', 'easy-email-builder-lite' ), $eeblite_theme_wp['label'] ) );
 			?>
 		</span>
 		<span class="eb-scheme-swatches" aria-hidden="true">
@@ -172,8 +172,8 @@ $eeblite_theme_active  = ( 'wp' === $eeblite_theme['scheme'] || isset( $eeblite_
 				<tr>
 					<th scope="row"><label for="eeblite_unsub_url"><?php esc_html_e( 'Unsubscribe link', 'easy-email-builder-lite' ); ?></label></th>
 					<td>
-						<input type="text" id="eeblite_unsub_url" name="eeblite_branding[unsub_url]" value="<?php echo esc_attr( $branding['unsub_url'] ); ?>" class="regular-text" placeholder="{{unsubscribe.url}}">
-						<p class="description"><?php esc_html_e( 'Usually a merge tag like {{unsubscribe.url}} resolved per-recipient at send time — but you can set a real fallback URL here (e.g. a general preferences page) instead.', 'easy-email-builder-lite' ); ?></p>
+						<input type="text" id="eeblite_unsub_url" name="eeblite_branding[unsub_url]" value="<?php echo esc_attr( $branding['unsub_url'] ); ?>" class="regular-text" placeholder="https://">
+						<p class="description"><?php esc_html_e( 'Address of your own unsubscribe or preferences page. Leave it empty to hide the link. Templates can use it as {{unsubscribe.url}}.', 'easy-email-builder-lite' ); ?></p>
 					</td>
 				</tr>
 				<tr>

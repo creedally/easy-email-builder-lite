@@ -153,7 +153,7 @@ class EEBLite_Email_Settings {
 		);
 
 		foreach ( array_keys( self::sources() ) as $source ) {
-			$settings['wordpress'][ $source ]         = 1;
+			$settings['wordpress'][ $source ]         = 0;
 			$settings['wordpress'][ $source . '_id' ] = 0;
 		}
 
@@ -189,6 +189,25 @@ class EEBLite_Email_Settings {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Checks whether the current user may change or delete a template, given where it is used.
+	 *
+	 * Account and store emails can carry password links, so their templates need
+	 * the capability that is required to assign them.
+	 *
+	 * @param int $template_id Email template post ID.
+	 * @return bool
+	 */
+	public static function can_manage_assigned_template( $template_id ) {
+		if ( current_user_can( 'manage_options' ) ) {
+			return true;
+		}
+		if ( self::is_wordpress_mapped_template( $template_id ) ) {
+			return false;
+		}
+		return current_user_can( 'manage_woocommerce' ) || ! EEBLite_WooCommerce::is_mapped_template( $template_id ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce capability.
 	}
 
 	/**
@@ -256,11 +275,6 @@ class EEBLite_Email_Settings {
 			'cf7_enabled'         => empty( $input['cf7_enabled'] ) ? 0 : 1,
 			'wordpress'           => array(),
 		);
-
-		// Settings saved before this email was added have no value for it: use its default, on.
-		if ( ! empty( $wordpress ) && ! isset( $wordpress['new_user_registration_admin'] ) ) {
-			$wordpress['new_user_registration_admin'] = 1;
-		}
 
 		foreach ( array_keys( self::sources() ) as $source ) {
 			$clean['wordpress'][ $source ]         = empty( $wordpress[ $source ] ) ? 0 : 1;
@@ -474,6 +488,7 @@ class EEBLite_Email_Settings {
 			$asset['version'],
 			true
 		);
+		wp_set_script_translations( 'eeblite-email-settings', 'easy-email-builder-lite' );
 
 		wp_localize_script(
 			'eeblite-email-settings',

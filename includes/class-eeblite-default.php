@@ -56,8 +56,6 @@ class EEBLite_Default {
 		add_filter( 'wp_new_user_notification_email_admin', array( $this, 'filter_new_user_notification_admin' ), 10, 2 );
 		add_filter( 'retrieve_password_notification_email', array( $this, 'filter_retrieve_password' ), 10, 4 );
 		add_filter( 'password_change_email', array( $this, 'filter_password_change' ), 10, 3 );
-		add_filter( 'email_change_email', array( $this, 'filter_password_change' ), 10, 3 );
-		add_filter( 'wp_password_change_notification_email', array( $this, 'filter_password_change_notification' ), 10, 2 );
 	}
 
 	/**
@@ -159,22 +157,6 @@ class EEBLite_Default {
 		}
 
 		return $this->maybe_replace_message( $email_data, 'password_changed', $this->build_user_context( $recipient_user ) );
-	}
-
-	/**
-	 * "Password changed" notice to the site admin when a user changes their
-	 * own password — again the same mapped event.
-	 *
-	 * @param array   $email_data { to, subject, message, headers }.
-	 * @param WP_User $user       The user whose password changed.
-	 * @return array
-	 */
-	public function filter_password_change_notification( $email_data, $user ) {
-		if ( ! $user instanceof WP_User ) {
-			return $email_data;
-		}
-
-		return $this->maybe_replace_message( $email_data, 'password_changed', $this->build_user_context( $user ) );
 	}
 
 

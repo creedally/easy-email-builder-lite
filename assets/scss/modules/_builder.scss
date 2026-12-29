@@ -1950,7 +1950,7 @@ body.eeblite-dragging * { cursor: grabbing !important; user-select: none !import
 }
 
 // Blocks of the separate Pro plugin in a shared template.
-.eb-wrap .locked-icon {
+.eb-wrap .pro-item-icon {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -1962,7 +1962,7 @@ body.eeblite-dragging * { cursor: grabbing !important; user-select: none !import
 
   & svg { width: 14px; height: 14px; stroke: #8A5B12; }
 }
-.eb-wrap .locked-block {
+.eb-wrap .pro-item-block {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1974,29 +1974,29 @@ body.eeblite-dragging * { cursor: grabbing !important; user-select: none !import
   color: var(--ink);
   text-align: left;
 
-  & .locked-copy { flex: 1; min-width: 0; line-height: 1.35; }
+  & .pro-item-copy { flex: 1; min-width: 0; line-height: 1.35; }
   & strong { display: block; font-size: 13px; }
   & small { display: block; color: var(--ink-muted); font-size: 11.5px; }
-  & .locked-tag { flex: none; padding: 3px 8px; border-radius: 10px; background: #8A5B12; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .05em; }
+  & .pro-item-tag { flex: none; padding: 3px 8px; border-radius: 10px; background: #8A5B12; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .05em; }
 }
 // Space around the card keeps the block's name and icons off its text.
-.eb-wrap .block > .block-inner > .locked-block { margin: 0; }
-.eb-wrap .block > .block-inner.is-locked { padding: 10px 24px; }
-.eb-wrap .nested-block .locked-block { gap: 8px; margin: 0; padding: 8px 10px; }
-.eb-wrap .nested-block .locked-icon { width: 24px; height: 24px; }
-.eb-wrap .locked-panel {
+.eb-wrap .block > .block-inner > .pro-item-block { margin: 0; }
+.eb-wrap .block > .block-inner.is-pro-item { padding: 10px 24px; }
+.eb-wrap .nested-block .pro-item-block { gap: 8px; margin: 0; padding: 8px 10px; }
+.eb-wrap .nested-block .pro-item-icon { width: 24px; height: 24px; }
+.eb-wrap .pro-item-panel {
   padding: 22px 16px 20px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: #fff;
   text-align: center;
 
-  & .locked-icon { width: 40px; height: 40px; margin-bottom: 10px; }
-  & .locked-icon svg { width: 18px; height: 18px; }
+  & .pro-item-icon { width: 40px; height: 40px; margin-bottom: 10px; }
+  & .pro-item-icon svg { width: 18px; height: 18px; }
   & strong { display: block; color: var(--ink); font-size: 14px; }
   & p { margin: 6px 0 12px; color: var(--ink-muted); font-size: 12px; line-height: 1.55; }
 }
-.eb-wrap .locked-links {
+.eb-wrap .pro-item-links {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -2006,7 +2006,7 @@ body.eeblite-dragging * { cursor: grabbing !important; user-select: none !import
   & .pro-notice-link { padding: 6px 12px; border: 1px solid #8A5B12; border-radius: 6px; background: #8A5B12; color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
   & .pro-notice-link.is-secondary { background: #fff; color: #8A5B12; }
 }
-.eb-wrap .locked-summary {
+.eb-wrap .pro-item-summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2023,5 +2023,5 @@ body.eeblite-dragging * { cursor: grabbing !important; user-select: none !import
   line-height: 1.5;
 
   &[hidden] { display: none; }
-  & .locked-links { margin-top: 0; }
+  & .pro-item-links { margin-top: 0; }
 }

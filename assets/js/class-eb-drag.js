@@ -1,3 +1,5 @@
+import { __ } from './eb-i18n.js';
+
 const START_DISTANCE = 5;
 const SCROLL_EDGE = 60;
 const NO_DRAG = 'button, input, textarea, select, [contenteditable="true"]';
@@ -69,7 +71,7 @@ export default class EBDrag {
     const name = this.source.querySelector('.block-label, .block-chip > span, .block-list-label');
     this.ghost = document.createElement('div');
     this.ghost.className = 'drag-ghost';
-    this.ghost.textContent = (name && name.firstChild ? name.firstChild.textContent.trim() : '') || 'Move';
+    this.ghost.textContent = (name && name.firstChild ? name.firstChild.textContent.trim() : '') || __('Move', 'easy-email-builder-lite');
     this.root.appendChild(this.ghost);
     this.scroll();
     return true;

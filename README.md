@@ -2,11 +2,11 @@
 
 Design emails with drag and drop, then use them for WooCommerce, Contact Form 7 and WordPress account emails.
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue) ![WordPress](https://img.shields.io/badge/WordPress-5.8%2B-21759b) ![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4) ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
+![Version](https://img.shields.io/badge/version-1.0.0-blue) ![WordPress](https://img.shields.io/badge/WordPress-6.0%2B-21759b) ![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4) ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
 
 **Contributors:** [creedally](https://profiles.wordpress.org/creedally/)  
 **Tags:** email builder, email templates, woocommerce emails, contact form 7, html email  
-**Requires at least:** 5.8  
+**Requires at least:** 6.0  
 **Tested up to:** 7.2  
 **Stable tag:** 1.0.0  
 **Requires PHP:** 7.4  
@@ -35,7 +35,7 @@ Easy Email Builder Lite lets you design the emails your WordPress site sends, wi
 - Your own logo, brand name and colours for new blocks
 - Different sizes, colours and spacing for mobile
 - Desktop and mobile preview, with sample data or a real WooCommerce order
-- Undo, redo and the last 5 saved versions of each template
+- Undo, redo and the previous saved version of each template
 - Import a complete HTML email, then edit its text, links and images
 - Export any template as HTML
 
@@ -52,13 +52,13 @@ Easy Email Builder Pro is a separate plugin. It adds:
 - Custom CSS and custom CSS classes
 - Hiding blocks on desktop or mobile
 
-These items appear in the builder with a PRO label. They are not included in this plugin, and everything else works without a licence key. [Learn about Easy Email Builder Pro](https://easyemailbuilder.com/).
+These items appear in the builder with a PRO label. They are not included in this plugin, and everything else works without Pro. [Learn about Easy Email Builder Pro](https://easyemailbuilder.com/).
 
 ### Source code
 
 The readable source of every built file is included in the plugin. JavaScript is in `assets/js` and styles are in `assets/scss`. The files in `assets/build` are made from them with `npm install` and `npm run build`.
 
-Libraries used: [SweetAlert2](https://github.com/sweetalert2/sweetalert2) (MIT licence) for dialogs, and icons from [Lucide](https://github.com/lucide-icons/lucide) (ISC licence).
+Libraries used: [SweetAlert2](https://github.com/sweetalert2/sweetalert2) (MIT licence) for dialogs, and icons from [Lucide](https://github.com/lucide-icons/lucide) (ISC licence, included in `assets/data/LICENSE-lucide.txt`).
 
 ## Installation
 
@@ -66,7 +66,7 @@ Libraries used: [SweetAlert2](https://github.com/sweetalert2/sweetalert2) (MIT l
 2. Click **Install Now**, then **Activate**.
 3. Go to **Email Templates > Branding** and add your logo and colours.
 4. Go to **Email Templates > Add New** and build your first email.
-5. Go to **Email Templates > Settings** and choose which emails use your templates.
+5. Go to **Email Templates > Settings** and choose which emails use your templates. Account email templates are created for you but stay off until you turn them on.
 
 ## Frequently Asked Questions
 
@@ -96,7 +96,7 @@ They are kept. A category goes to the trash first. If you restore it, its templa
 
 ### Can I go back to an earlier version of a template?
 
-Yes. The builder keeps the last 5 saved versions. Open **History** to restore one.
+Yes. The builder keeps the previous saved version. Open **History** to restore it.
 
 ### Does the plugin send data to another service?
 
@@ -104,7 +104,7 @@ No. It does not track you, load files from other servers or contact any outside 
 
 ### Can I use this plugin and Easy Email Builder Pro together?
 
-Yes. Both use the same templates, categories and email choices. A Pro block in a shared template shows a notice in this plugin and stays saved in the template.
+Yes. Both use the same templates, categories and email choices. A Pro block in a shared template stays saved, but it can only be edited in Pro and this plugin does not include it in the emails it sends.
 
 ### Are my templates deleted when I remove the plugin?
 

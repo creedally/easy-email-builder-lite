@@ -23,7 +23,7 @@ class EEBLite_REST {
 	 *
 	 * @var int
 	 */
-	const REVISION_LIMIT = 5;
+	const REVISION_LIMIT = 1;
 
 	/**
 	 * Registers the builder's REST routes and request filters.
@@ -130,14 +130,14 @@ class EEBLite_REST {
 	/**
 	 * Checks whether the current user can manage a mapped email template.
 	 *
-	 * Allows access when the template is not mapped to a WordPress email.
-	 * Mapped templates can only be managed by users with the manage_options capability.
+	 * Allows access when the template is not used for a WordPress or WooCommerce email.
+	 * Otherwise the user needs the capability that is required to assign it.
 	 *
 	 * @param int $template_id ID of the email template to check.
 	 * @return bool True if the template can be managed by the current user; otherwise, false.
 	 */
 	private function mapped_template_manage_check( $template_id ) {
-		return ! EEBLite_Email_Settings::is_wordpress_mapped_template( $template_id ) || current_user_can( 'manage_options' );
+		return EEBLite_Email_Settings::can_manage_assigned_template( $template_id );
 	}
 
 	/**
@@ -587,7 +587,7 @@ class EEBLite_REST {
 		$id   = absint( $req['id'] );
 		$post = $id ? get_post( $id ) : null;
 		if ( ! $post || EEBLITE_POST_TYPE !== $post->post_type || ! current_user_can( 'edit_post', $id ) ) {
-			return new WP_Error( 'eeblite_not_found', 'Template not found', array( 'status' => 404 ) );
+			return new WP_Error( 'eeblite_not_found', __( 'Template not found.', 'easy-email-builder-lite' ), array( 'status' => 404 ) );
 		}
 		return rest_ensure_response( $this->template_to_json( $post ) );
 	}
@@ -611,7 +611,7 @@ class EEBLite_REST {
 		$requested_name     = $req->get_param( 'name' );
 		$requested_category = $req->get_param( 'category' );
 
-		$name     = $this->text_limit( $requested_name ? $requested_name : 'Untitled template', 200 );
+		$name     = $this->text_limit( $requested_name ? $requested_name : __( 'Untitled template', 'easy-email-builder-lite' ), 200 );
 		$category = $this->text_limit( $requested_category ? $requested_category : '', 100 );
 		$data     = $req->get_param( 'data' );
 
@@ -675,10 +675,10 @@ class EEBLite_REST {
 		$id   = absint( $req['id'] );
 		$post = get_post( $id );
 		if ( ! $post || EEBLITE_POST_TYPE !== $post->post_type || ! current_user_can( 'edit_post', $id ) ) {
-			return new WP_Error( 'eeblite_not_found', 'Template not found', array( 'status' => 404 ) );
+			return new WP_Error( 'eeblite_not_found', __( 'Template not found.', 'easy-email-builder-lite' ), array( 'status' => 404 ) );
 		}
 		if ( ! $this->mapped_template_manage_check( $id ) ) {
-			return new WP_Error( 'eeblite_forbidden', __( 'Only administrators can modify a mapped account-email template.', 'easy-email-builder-lite' ), array( 'status' => 403 ) );
+			return new WP_Error( 'eeblite_forbidden', __( 'You are not allowed to change a template that is used for account or store emails.', 'easy-email-builder-lite' ), array( 'status' => 403 ) );
 		}
 		$size = $this->request_size_check( $req );
 		if ( is_wp_error( $size ) ) {
@@ -754,12 +754,12 @@ class EEBLite_REST {
 			return new WP_Error( 'eeblite_forbidden', __( 'You are not allowed to delete this template.', 'easy-email-builder-lite' ), array( 'status' => 403 ) );
 		}
 		if ( ! $this->mapped_template_manage_check( $id ) ) {
-			return new WP_Error( 'eeblite_forbidden', __( 'Only administrators can modify a mapped account-email template.', 'easy-email-builder-lite' ), array( 'status' => 403 ) );
+			return new WP_Error( 'eeblite_forbidden', __( 'You are not allowed to change a template that is used for account or store emails.', 'easy-email-builder-lite' ), array( 'status' => 403 ) );
 		}
 
 		$result = wp_trash_post( $id );
 		if ( ! $result ) {
-			return new WP_Error( 'eeblite_delete_failed', 'Could not delete template', array( 'status' => 500 ) );
+			return new WP_Error( 'eeblite_delete_failed', __( 'Could not delete template.', 'easy-email-builder-lite' ), array( 'status' => 500 ) );
 		}
 		return rest_ensure_response( array( 'deleted' => true ) );
 	}
@@ -778,10 +778,10 @@ class EEBLite_REST {
 		$id   = absint( $req['id'] );
 		$post = get_post( $id );
 		if ( ! $post || EEBLITE_POST_TYPE !== $post->post_type || ! current_user_can( 'edit_post', $id ) || ! current_user_can( EEBLITE_CAPABILITY ) ) {
-			return new WP_Error( 'eeblite_not_found', 'Template not found', array( 'status' => 404 ) );
+			return new WP_Error( 'eeblite_not_found', __( 'Template not found.', 'easy-email-builder-lite' ), array( 'status' => 404 ) );
 		}
 		if ( ! $this->mapped_template_manage_check( $id ) ) {
-			return new WP_Error( 'eeblite_forbidden', __( 'Only administrators can duplicate a mapped account-email template.', 'easy-email-builder-lite' ), array( 'status' => 403 ) );
+			return new WP_Error( 'eeblite_forbidden', __( 'You are not allowed to duplicate a template that is used for account or store emails.', 'easy-email-builder-lite' ), array( 'status' => 403 ) );
 		}
 		$data = EEBLite_Sanitizer::stored_template( json_decode( $post->post_content, true ) );
 		if ( is_wp_error( $data ) ) {
@@ -794,7 +794,8 @@ class EEBLite_REST {
 				array(
 					'post_type'    => EEBLITE_POST_TYPE,
 					'post_status'  => 'publish',
-					'post_title'   => $post->post_title . ' (copy)',
+					/* translators: %s: template name. */
+					'post_title'   => sprintf( __( '%s (copy)', 'easy-email-builder-lite' ), $post->post_title ),
 					'post_content' => wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
 				)
 			),
@@ -878,10 +879,10 @@ class EEBLite_REST {
 			return new WP_Error( 'eeblite_not_found', __( 'Template not found.', 'easy-email-builder-lite' ), array( 'status' => 404 ) );
 		}
 		if ( ! $this->mapped_template_manage_check( $id ) ) {
-			return new WP_Error( 'eeblite_forbidden', __( 'Only administrators can restore a mapped account-email template.', 'easy-email-builder-lite' ), array( 'status' => 403 ) );
+			return new WP_Error( 'eeblite_forbidden', __( 'You are not allowed to restore a template that is used for account or store emails.', 'easy-email-builder-lite' ), array( 'status' => 403 ) );
 		}
 		if ( ! $revision || (int) $revision->post_parent !== $id ) {
-			return new WP_Error( 'eeblite_not_found', 'Revision not found', array( 'status' => 404 ) );
+			return new WP_Error( 'eeblite_not_found', __( 'Revision not found.', 'easy-email-builder-lite' ), array( 'status' => 404 ) );
 		}
 		$data = EEBLite_Sanitizer::stored_template( json_decode( $revision->post_content, true ) );
 		if ( is_wp_error( $data ) ) {
@@ -962,7 +963,7 @@ class EEBLite_REST {
 	public function create_category( WP_REST_Request $req ) {
 		$name = $this->text_limit( $req->get_param( 'name' ), 100 );
 		if ( ! $name ) {
-			return new WP_Error( 'eeblite_bad_request', 'Category name required', array( 'status' => 400 ) );
+			return new WP_Error( 'eeblite_bad_request', __( 'Category name required.', 'easy-email-builder-lite' ), array( 'status' => 400 ) );
 		}
 		$result = EEBLite_Categories::get_or_create( $name );
 		if ( is_wp_error( $result ) ) {
@@ -1040,14 +1041,14 @@ class EEBLite_REST {
 			}
 			$order_ctx = EEBLite_WooCommerce::build_order_context( $order_id );
 			if ( empty( $order_ctx ) ) {
-				return new WP_Error( 'eeblite_order_not_found', sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'Order #%d was not found.', 'easy-email-builder-lite' ), $order_id ), array( 'status' => 404 ) );
+				return new WP_Error( 'eeblite_order_not_found', sprintf( /* translators: %d: order number. */ __( 'Order #%d was not found.', 'easy-email-builder-lite' ), $order_id ), array( 'status' => 404 ) );
 			}
 			$context = array_replace_recursive( EEBLite_Merge_Tags::default_context(), $order_ctx );
 			$source  = 'order';
 		}
 
 		$title = (string) $req->get_param( 'title' );
-		$html  = EEBLite_Renderer::render( $data, $context, '' !== $title ? sanitize_text_field( $title ) : 'Email' );
+		$html  = EEBLite_Renderer::render( $data, $context, '' !== $title ? sanitize_text_field( $title ) : __( 'Email', 'easy-email-builder-lite' ) );
 		return rest_ensure_response(
 			array(
 				'html'   => $html,

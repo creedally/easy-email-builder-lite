@@ -58,7 +58,7 @@ class EEBLite_Theme {
 		return array(
 			'scheme'            => 'custom',
 			'custom_color'      => '#0E7C66',
-			'custom_text_color' => '#ffff',
+			'custom_text_color' => '#FFFFFF',
 		);
 	}
 

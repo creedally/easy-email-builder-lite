@@ -1,3 +1,5 @@
+import { __ } from './eb-i18n.js';
+
 export default class EBEmailSettings {
 constructor(root, config) {
     this.root = root;
@@ -108,7 +110,7 @@ constructor(root, config) {
 
   async save() {
     this.saveButton.disabled = true;
-    this.saveButton.textContent = 'Saving...';
+    this.saveButton.textContent = __('Saving...', 'easy-email-builder-lite');
 
     try {
       const response = await fetch(this.config.restUrl + '/settings', {
@@ -120,16 +122,16 @@ constructor(root, config) {
 
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(body.message || 'Something went wrong while saving.');
+        throw new Error(body.message || __('Something went wrong while saving.', 'easy-email-builder-lite'));
       }
 
       this.applySaved(body && body.settings);
-      this.notify('Settings saved.');
+      this.notify(__('Settings saved.', 'easy-email-builder-lite'));
     } catch (error) {
-      this.notify(error.message || 'The request failed.', 'error');
+      this.notify(error.message || __('The request failed.', 'easy-email-builder-lite'), 'error');
     } finally {
       this.saveButton.disabled = false;
-      this.saveButton.textContent = 'Save Changes';
+      this.saveButton.textContent = __('Save Changes', 'easy-email-builder-lite');
     }
   }
 

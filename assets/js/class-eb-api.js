@@ -1,3 +1,5 @@
+import { __, sprintf } from './eb-i18n.js';
+
 export default class EBApi {
   constructor(config) {
     this.config = config || {};
@@ -8,7 +10,9 @@ export default class EBApi {
 		const r = await fetch(this.config.restUrl + path, opts);
     if (!r.ok) {
       const body = await r.json().catch(() => ({}));
-      const err = new Error(body.message || ('Request failed (' + r.status + ')'));
+      const err = new Error(body.message || sprintf(
+        /* translators: %d: HTTP status code. */
+        __('Request failed (%d)', 'easy-email-builder-lite'), r.status));
       err.status = r.status;
       err.code = body.code;
       err.data = body.data || null;

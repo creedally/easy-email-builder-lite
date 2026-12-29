@@ -31,8 +31,8 @@
 	<config name="testVersion" value="7.4-"/>
 	<rule ref="PHPCompatibilityWP"/>
 
-	<!-- Matches the plugin header's "Requires at least: 5.8". -->
-	<config name="minimum_supported_wp_version" value="5.8"/>
+	<!-- Matches the plugin header's "Requires at least: 6.0". -->
+	<config name="minimum_supported_wp_version" value="6.0"/>
 
 	<rule ref="WordPress.WP.I18n">
 		<properties>
@@ -54,33 +54,18 @@
 		</properties>
 	</rule>
 
-	<!-- The plugin slug is "easy-email-builder-lite", so every global symbol uses the
-	     short EB_ / eb_ prefix. PrefixAllGlobals hard-rejects any prefix
-	     under MIN_PREFIX_LENGTH (4 characters) — "EB_" is 3 — and once
-	     rejected it registers nothing, so the sniff then flags every class,
-	     function, constant and hook in the plugin as unprefixed. That is a
-	     false positive storm, not a real finding, so the sniff is disabled
-	     and the convention is enforced by review + WordPress.Files.FileName
-	     below instead.
-
-	     Collision risk with "EB" is accepted knowingly: it is applied
-	     uniformly across PHP classes, functions, hooks, options, CSS
-	     classes, DOM ids and JS globals, so the prefix is at least
-	     self-consistent. If a future global ever needs a longer prefix,
-	     prefer 4+ characters (e.g. eb_builder_) rather than widening this.
-	-->
+	<!-- Every global symbol uses the eeblite prefix. -->
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
-		<severity>0</severity>
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="eeblite"/>
+			</property>
+		</properties>
 	</rule>
 
-	<!-- easy-email-builder-lite.php is the main plugin bootstrap file (matches the
-	     plugin slug, per WP convention) and intentionally also holds the
-	     top-level EB_Plugin class — it doesn't follow the
-	     one-class-per-"class-{name}.php"-file convention the other
-	     includes/class-eb-*.php files do, so it's excluded from that one
-	     naming sniff. Every other file already follows the convention. -->
+	<!-- The main file and the loader do not follow the one-class-per-file naming rule. -->
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>easy-email-builder-lite\.php$</exclude-pattern>
-		<exclude-pattern>includes/class-eb-loader\.php$</exclude-pattern>
+		<exclude-pattern>includes/class-eeblite-loader\.php$</exclude-pattern>
 	</rule>
 </ruleset>

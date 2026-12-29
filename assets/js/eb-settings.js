@@ -1,5 +1,6 @@
 import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
+import { __ } from './eb-i18n.js';
 
 class EBSettings {
   constructor(root) {
@@ -15,11 +16,11 @@ class EBSettings {
         e.preventDefault();
         const res = await Swal.fire({
           icon: 'warning',
-          title: 'Are you sure?',
-          text: el.dataset.confirm || 'Are you sure?',
+          title: __('Are you sure?', 'easy-email-builder-lite'),
+          text: el.dataset.confirm || __('Are you sure?', 'easy-email-builder-lite'),
           showCancelButton: true,
-          confirmButtonText: 'Yes, continue',
-          cancelButtonText: 'Cancel',
+          confirmButtonText: __('Yes, continue', 'easy-email-builder-lite'),
+          cancelButtonText: __('Cancel', 'easy-email-builder-lite'),
           confirmButtonColor: '#D6483F',
           cancelButtonColor: '#6B7280',
           reverseButtons: true,
@@ -95,14 +96,14 @@ class EBSettings {
         const source = option && option.dataset.bulkConfirm
           ? { confirmDelete: option.dataset.bulkConfirm, confirmDeletePlural: option.dataset.bulkConfirmPlural }
           : form.dataset;
-        const template = (count === 1 ? source.confirmDelete : (source.confirmDeletePlural || source.confirmDelete)) || 'Are you sure you want to proceed with %d items?';
+        const template = (count === 1 ? source.confirmDelete : (source.confirmDeletePlural || source.confirmDelete)) || __('Are you sure you want to proceed with %d items?', 'easy-email-builder-lite');
         const res = await Swal.fire({
           icon: 'warning',
-          title: 'Are you sure?',
+          title: __('Are you sure?', 'easy-email-builder-lite'),
           text: template.replace('%d', String(count)),
           showCancelButton: true,
-          confirmButtonText: 'Yes, continue',
-          cancelButtonText: 'Cancel',
+          confirmButtonText: __('Yes, continue', 'easy-email-builder-lite'),
+          cancelButtonText: __('Cancel', 'easy-email-builder-lite'),
           confirmButtonColor: '#D6483F',
           cancelButtonColor: '#6B7280',
           reverseButtons: true,

@@ -1,3 +1,5 @@
+import { __, sprintf, esc } from './eb-i18n.js';
+
 export default class EBRenderer {
   constructor(state, factory, utils, canvasEl) {
     this.state = state;
@@ -106,9 +108,9 @@ export default class EBRenderer {
         props.items = u.iconListItems(props);
         if (!props.items.length) {
           props.items = [
-            { id: u.uid('ic'), icon: '✅', text: 'Free shipping on all orders' },
-            { id: u.uid('ic'), icon: '✅', text: '30-day money-back guarantee' },
-            { id: u.uid('ic'), icon: '✅', text: '24/7 customer support' }
+            { id: u.uid('ic'), icon: '✅', text: __('Free shipping on all orders', 'easy-email-builder-lite') },
+            { id: u.uid('ic'), icon: '✅', text: __('30-day money-back guarantee', 'easy-email-builder-lite') },
+            { id: u.uid('ic'), icon: '✅', text: __('24/7 customer support', 'easy-email-builder-lite') }
           ];
         }
       }
@@ -126,7 +128,7 @@ export default class EBRenderer {
           delete props[k];
         }
       });
-      if (props.alt) props.alt = String(props.alt).replace(/\{\{\s*user\.reset_password_link\s*\}\}/ig, '');
+      if (props.alt) props.alt = String(props.alt).replace(/\{\{\s*user\.reset_password_link\s*(?:\|[^{}]*)?\}\}/ig, '');
       if (props.fontFamily && props.fontFamily !== 'inherit' && !fonts.includes(props.fontFamily)) props.fontFamily = 'inherit';
       if (props.align && !['left', 'center', 'right'].includes(props.align)) props.align = 'left';
       if (props.textTransform && !['none', 'uppercase', 'capitalize', 'lowercase'].includes(props.textTransform)) props.textTransform = 'none';
@@ -148,7 +150,7 @@ export default class EBRenderer {
       if (Array.isArray(props.items)) props.items.forEach((item) => {
         if (!item || typeof item !== 'object') return;
         if (item.id !== undefined) item.id = String(item.id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
-        if (item.label) item.label = String(item.label).replace(/\{\{\s*user\.reset_password_link\s*\}\}/ig, '');
+        if (item.label) item.label = String(item.label).replace(/\{\{\s*user\.reset_password_link\s*(?:\|[^{}]*)?\}\}/ig, '');
         if (typeof item.text === 'string') item.text = u.sanitizeRich(item.text);
         if (item.url) item.url = u.safeUrl(item.url, { allowMergeTag: true, allowResetLink: true });
         if (item.link) item.link = u.safeUrl(item.link, { allowMergeTag: true, allowResetLink: true });
@@ -174,7 +176,7 @@ export default class EBRenderer {
     this.sanitizeState();
     const { blocks } = this.state;
     if (blocks.length === 0) {
-      this.canvasEl.innerHTML = `<div class="empty-canvas"><div class="big">This email is empty</div><div class="small">Drag a block from the left panel to get started</div></div>`;
+      this.canvasEl.innerHTML = `<div class="empty-canvas"><div class="big">${esc(__('This email is empty', 'easy-email-builder-lite'))}</div><div class="small">${esc(__('Drag a block from the left panel to get started', 'easy-email-builder-lite'))}</div></div>`;
       return;
     }
     this.canvasEl.innerHTML = blocks.map(b => this.renderBlockWrapper(b)).join('');
@@ -184,7 +186,7 @@ export default class EBRenderer {
     const u = this.utils, f = this.factory;
     const b = this.eff(b0);
     const hasCond = b.props.condition?.enabled;
-    const locked = f.isBlockLocked(b);
+    const isPro = f.isProBlock(b);
     const loc = this.state.locate(b.id);
     const first = !loc || loc.index === 0;
     const last = !loc || loc.index === loc.list.length - 1;
@@ -192,44 +194,44 @@ export default class EBRenderer {
       ? ` style="display:flow-root;${u.boxCss('margin', u.getSpacing(b.type, b.props).margin)}"`
       : '';
     return `<div class="block ${this.state.selectedId === b.id ? 'selected' : ''} ${hasCond ? 'has-condition' : ''}" data-id="${b.id}" draggable="true"${marginStyle}>
-        <div class="block-label ${b.type === 'woo' ? 'woo-label' : ''}">${b.type === 'woo' ? f.wooLabel(b.props.subtype) : f.labelFor(b.type)}${hasCond ? '<span class="badge-mini">IF</span>' : ''}</div>
+        <div class="block-label ${b.type === 'woo' ? 'woo-label' : ''}">${b.type === 'woo' ? f.wooLabel(b.props.subtype) : f.labelFor(b.type)}${hasCond ? `<span class="badge-mini">${esc(__('IF', 'easy-email-builder-lite'))}</span>` : ''}</div>
         <div class="block-toolbar">
-          <button type="button" data-move="-1" title="Move up" aria-label="Move up"${first ? ' disabled' : ''}>${u.icon('up')}</button>
-          <button type="button" data-move="1" title="Move down" aria-label="Move down"${last ? ' disabled' : ''}>${u.icon('down')}</button>
-          ${locked ? '' : `<button class="dup-btn" title="Duplicate">${u.icon('duplicate')}</button>`}
-          <button class="del-btn danger" title="Delete">${u.icon('trash')}</button>
+          <button type="button" data-move="-1" title="${esc(__('Move up', 'easy-email-builder-lite'))}" aria-label="${esc(__('Move up', 'easy-email-builder-lite'))}"${first ? ' disabled' : ''}>${u.icon('up')}</button>
+          <button type="button" data-move="1" title="${esc(__('Move down', 'easy-email-builder-lite'))}" aria-label="${esc(__('Move down', 'easy-email-builder-lite'))}"${last ? ' disabled' : ''}>${u.icon('down')}</button>
+          ${isPro ? '' : `<button class="dup-btn" title="${esc(__('Duplicate', 'easy-email-builder-lite'))}">${u.icon('duplicate')}</button>`}
+          <button class="del-btn danger" title="${esc(__('Delete', 'easy-email-builder-lite'))}">${u.icon('trash')}</button>
         </div>
-        <div class="block-inner${locked ? ' is-locked' : ''}">${this.spacedInner(b)}</div>
+        <div class="block-inner${isPro ? ' is-pro-item' : ''}">${this.spacedInner(b)}</div>
       </div>`;
   }
 
   // Shown in place of a block of the separate Pro plugin.
-  lockedHtml(b) {
-    const u = this.utils, f = this.factory;
-    return `<div class="locked-block">
-      <span class="locked-icon">${u.icon('lock')}</span>
-      <span class="locked-copy"><strong>${u.escapeHtml(this.lockedName(b))} block</strong><small>${f.licenceText().short}</small></span>
-      <span class="locked-tag">PRO</span>
+  proBlockHtml(b) {
+    const u = this.utils;
+    return `<div class="pro-item-block">
+      <span class="pro-item-icon">${u.icon('lock')}</span>
+      <span class="pro-item-copy"><strong>${esc(this.proBlockName(b))}</strong><small>${esc(__('Made with Easy Email Builder Pro.', 'easy-email-builder-lite'))}</small></span>
+      <span class="pro-item-tag">PRO</span>
     </div>`;
   }
 
-  // Full notice with the buttons, for the settings panel.
-  lockedPanelHtml(b) {
+  // Full note for the settings panel.
+  proPanelHtml(b) {
     const u = this.utils, f = this.factory;
-    return `<div class="locked-panel">
-      <span class="locked-icon">${u.icon('lock')}</span>
-      <strong>${u.escapeHtml(this.lockedName(b))} is a Pro block</strong>
-      <p>${f.licenceText().why}</p>
-      ${f.licenceLinks(this.state.currentTemplateId)}
+    return `<div class="pro-item-panel">
+      <span class="pro-item-icon">${u.icon('lock')}</span>
+      <strong>${esc(this.proBlockName(b))}</strong>
+      <p>${esc(f.proNoteText())}</p>
+      ${f.proLink(this.state.currentTemplateId)}
     </div>`;
   }
 
-  lockedName(b) {
+  proBlockName(b) {
     return b.type === 'woo' ? this.factory.wooLabel(b.props.subtype) : this.factory.labelFor(b.type);
   }
 
   spacedInner(b) {
-    if (this.factory.isBlockLocked(b)) return this.lockedHtml(b);
+    if (this.factory.isProBlock(b)) return this.proBlockHtml(b);
     const u = this.utils;
     let html = this.blockInnerHTML(b);
     if (!html || b.type === 'section' || b.type === 'group') return html;
@@ -259,7 +261,7 @@ export default class EBRenderer {
         </div>`;
       }
       case 'brandlogo': {
-        const img = `<img src="${u.escapeAttr(p.src)}" alt="Logo" style="height:${p.width}px;width:auto;border-radius:4px;" ${u.onerr()}>`;
+        const img = `<img src="${u.escapeAttr(p.src)}" alt="${esc(__('Logo', 'easy-email-builder-lite'))}" style="height:${p.width}px;width:auto;border-radius:4px;" ${u.onerr()}>`;
         return `<div style="padding:${p.padY}px 24px;text-align:${p.align};">${img}</div>`;
       }
       case 'heading':
@@ -302,7 +304,7 @@ export default class EBRenderer {
         return `<div style="${fbgStyle}padding:${p.padY}px 24px;text-align:center;">
           ${fBrand ? `<div style="margin-bottom:12px;color:${p.color};font-size:${p.fontSize}px;">${fBrand}</div>` : ''}
           <div class="editable" data-field="text" data-fallback="footer_text" style="color:${p.color};font-size:${p.fontSize}px;line-height:1.6;">${u.rich(this.ownOrBrandText(p.text, 'footer_text'))}</div>
-          <div style="margin-top:6px;"><span class="editable" data-field="unsub" style="color:${p.color};font-size:${p.fontSize}px;text-decoration:underline;">${u.rich(p.unsub)}</span></div>
+          ${this.hasFooterLink(p) ? `<div style="margin-top:6px;"><span class="editable" data-field="unsub" style="color:${p.color};font-size:${p.fontSize}px;text-decoration:underline;">${u.rich(p.unsub)}</span></div>` : ''}
         </div>`;
       }
       case 'woo':
@@ -336,6 +338,12 @@ export default class EBRenderer {
     const own = String(p.logo || '');
     if (own && !this.utils.isPlaceholder(own)) return own;
     return (this.factory.branding && this.factory.branding.brand_logo) || '';
+  }
+
+  // The footer link is shown only when it has both a label and an address.
+  hasFooterLink(p) {
+    const url = String(p.unsubUrl || '').trim();
+    return !!String(p.unsub || '').trim() && !!url && url !== '#';
   }
 
   ownOrBrandText(own, brandKey) {
@@ -375,9 +383,11 @@ export default class EBRenderer {
     const u = this.utils;
     const colsHtml = p.columns.map((col, ci) => `
       <div class="section-col" data-secid="${b.id}" data-col="${ci}">
-        <div class="section-col-head"><span>Column ${ci + 1} · ${col.width}%</span></div>
+        <div class="section-col-head"><span>${esc(sprintf(
+          /* translators: 1: column number. 2: column width in percent. */
+          __('Column %1$d · %2$s%%', 'easy-email-builder-lite'), ci + 1, col.width))}</span></div>
         ${col.blocks.map((nb, ni) => this.nestedBlockHtml(b, ci, nb, ni, col.blocks.length)).join('')}
-        <button class="add-nested-btn" data-addnested="${b.id}:${ci}">+ Add block</button>
+        <button class="add-nested-btn" data-addnested="${b.id}:${ci}">${esc(__('+ Add block', 'easy-email-builder-lite'))}</button>
       </div>`).join('');
     const bgStyle = this.bgCss(p).css;
     const sp = u.getSpacing('section', p);
@@ -391,12 +401,12 @@ export default class EBRenderer {
     const nb = this.eff(nb0);
     const selected = this.state.selectedId === nb.id;
     return `<div class="nested-block ${selected ? 'selected' : ''}" data-nested="${nb.id}">
-      <div class="nested-block-inner">${this.factory.isBlockLocked(nb) ? this.lockedHtml(nb) : u.wrapSpacing(nb.type, nb.props, this.miniRender(nb), true)}</div>
+      <div class="nested-block-inner">${this.factory.isProBlock(nb) ? this.proBlockHtml(nb) : u.wrapSpacing(nb.type, nb.props, this.miniRender(nb), true)}</div>
       <div class="nested-toolbar">
-        <button data-nmove="up" ${ni === 0 ? 'disabled style="opacity:.3"' : ''} title="Move up">${u.icon('up')}</button>
-        <button data-nmove="down" ${ni === total - 1 ? 'disabled style="opacity:.3"' : ''} title="Move down">${u.icon('down')}</button>
-        ${this.factory.isBlockLocked(nb) ? '' : `<button data-ndup title="Duplicate">${u.icon('duplicate')}</button>`}
-        <button data-ndel title="Delete">${u.icon('trash')}</button>
+        <button data-nmove="up" ${ni === 0 ? 'disabled style="opacity:.3"' : ''} title="${esc(__('Move up', 'easy-email-builder-lite'))}">${u.icon('up')}</button>
+        <button data-nmove="down" ${ni === total - 1 ? 'disabled style="opacity:.3"' : ''} title="${esc(__('Move down', 'easy-email-builder-lite'))}">${u.icon('down')}</button>
+        ${this.factory.isProBlock(nb) ? '' : `<button data-ndup title="${esc(__('Duplicate', 'easy-email-builder-lite'))}">${u.icon('duplicate')}</button>`}
+        <button data-ndel title="${esc(__('Delete', 'easy-email-builder-lite'))}">${u.icon('trash')}</button>
       </div>
     </div>`;
   }
@@ -428,7 +438,7 @@ export default class EBRenderer {
     const isFull = p.widthMode === 'full';
     const radius = isFull ? 'border-radius:0;' : (this.cornerCss(p) || 'border-radius:6px;');
     const sp = u.getSpacing('group', p);
-    const inner = p.blocks.map(nb => this.renderBlockWrapper(nb)).join('') || `<div class="group-empty">Drag blocks here</div>`;
+    const inner = p.blocks.map(nb => this.renderBlockWrapper(nb)).join('') || `<div class="group-empty">${esc(__('Drag blocks here', 'easy-email-builder-lite'))}</div>`;
     const outer = p.margin ? '' : u.boxCss('margin', sp.margin);
     return `<div style="${outer}">
       <div class="group-block" data-group-container="${b.id}" style="${bgStyle}${u.boxCss('padding', sp.padding)}${radius}">${inner}</div>
@@ -437,7 +447,7 @@ export default class EBRenderer {
 
   wooRow(label, field, value, bold) {
     const u = this.utils;
-    return `<div class="wc-row"><span class="wc-label">${label}</span><span class="editable wc-val${bold ? ' b' : ''}" data-field="${field}">${u.rich(value)}</span></div>`;
+    return `<div class="wc-row"><span class="wc-label">${esc(label)}</span><span class="editable wc-val${bold ? ' b' : ''}" data-field="${field}">${u.rich(value)}</span></div>`;
   }
 
   wooCard(p, defaultTitle, inner, extraCls) {
@@ -457,7 +467,7 @@ export default class EBRenderer {
         return `<div style="padding:14px 24px;"><div class="woo-card" style="--wc-accent:${this.accentOf(p)};"><div class="wc-body wc-product">
           <img src="${u.escapeAttr(img)}" style="width:110px;height:110px;object-fit:cover;border-radius:10px;flex:none;" ${u.onerr()}>
           <div style="min-width:0;">
-            ${p.source === 'specific' && p.productId ? `<span class="wc-assigned">Assigned product</span>` : ''}
+            ${p.source === 'specific' && p.productId ? `<span class="wc-assigned">${esc(__('Assigned product', 'easy-email-builder-lite'))}</span>` : ''}
             <div class="editable" data-field="name" style="font-weight:800;font-size:16px;color:#111827;">${u.rich(p.name)}</div>
             <div class="editable" data-field="price" style="color:var(--wc-accent);font-weight:700;margin:5px 0;">${u.rich(p.price)}</div>
             <div class="editable" data-field="description" style="font-size:12.5px;color:#6B7280;line-height:1.5;">${u.rich(p.description)}</div>
@@ -465,16 +475,16 @@ export default class EBRenderer {
           </div></div></div></div>`;
       }
       case 'order':
-        return this.wooCard(p, 'Order summary', `
-          ${this.wooRow('Order number', 'number', p.number, true)}${this.wooRow('Date', 'date', p.date)}
+        return this.wooCard(p, __('Order summary', 'easy-email-builder-lite'), `
+          ${this.wooRow(__('Order number', 'easy-email-builder-lite'), 'number', p.number, true)}${this.wooRow(__('Date', 'easy-email-builder-lite'), 'date', p.date)}
           ${/^\{\{\s*order\.items_(table|html)\s*\}\}$/.test((p.items || '').trim())
-            ? `<div class="wc-items-note editable" data-field="items">${u.rich(p.items)}<small>Styled item list — image, name, quantity and price for every product — is filled in when the email is sent.</small></div>`
-            : this.wooRow('Items', 'items', p.items)}
-          ${has('subtotal') ? this.wooRow('Subtotal', 'subtotal', p.subtotal) : ''}${has('shipping') ? this.wooRow('Shipping', 'shipping', p.shipping) : ''}
-          ${has('discount') ? this.wooRow('Discount', 'discount', p.discount) : ''}${has('tax') ? this.wooRow('Tax', 'tax', p.tax) : ''}
-          <div class="wc-row wc-total"><span class="wc-label">Total</span><span class="editable wc-val" data-field="total" style="color:var(--wc-accent);">${u.rich(p.total)}</span></div>`);
+            ? `<div class="wc-items-note editable" data-field="items">${u.rich(p.items)}<small>${esc(__('Styled item list — image, name, quantity and price for every product — is filled in when the email is sent.', 'easy-email-builder-lite'))}</small></div>`
+            : this.wooRow(__('Items', 'easy-email-builder-lite'), 'items', p.items)}
+          ${has('subtotal') ? this.wooRow(__('Subtotal', 'easy-email-builder-lite'), 'subtotal', p.subtotal) : ''}${has('shipping') ? this.wooRow(__('Shipping', 'easy-email-builder-lite'), 'shipping', p.shipping) : ''}
+          ${has('discount') ? this.wooRow(__('Discount', 'easy-email-builder-lite'), 'discount', p.discount) : ''}${has('tax') ? this.wooRow(__('Tax', 'easy-email-builder-lite'), 'tax', p.tax) : ''}
+          <div class="wc-row wc-total"><span class="wc-label">${esc(__('Total', 'easy-email-builder-lite'))}</span><span class="editable wc-val" data-field="total" style="color:var(--wc-accent);">${u.rich(p.total)}</span></div>`);
       case 'customer':
-        return this.wooCard(p, 'Customer details', `
+        return this.wooCard(p, __('Customer details', 'easy-email-builder-lite'), `
           <div class="editable" data-field="name" style="font-weight:700;font-size:14.5px;">${u.rich(p.name)}</div>
           <div class="editable" data-field="email" style="color:#6B7280;font-size:12.5px;">${u.rich(p.email)}</div>
           ${has('phone') ? `<div class="editable" data-field="phone" style="color:#6B7280;font-size:12.5px;">${u.rich(p.phone)}</div>` : ''}
@@ -486,11 +496,11 @@ export default class EBRenderer {
           <div class="editable" data-field="note" style="font-size:12.5px;color:#374151;margin-top:10px;">${u.rich(p.note)}</div>
           ${has('expiry') ? `<div class="editable" data-field="expiry" style="font-size:11.5px;color:#9CA3AF;margin-top:4px;">${u.rich(p.expiry)}</div>` : ''}</div>`, 'wc-coupon');
       case 'shipping':
-        return this.wooCard(p, 'Shipping', `${this.wooRow('Method', 'method', p.method)}${this.wooRow('Address', 'address', p.address)}${this.wooRow('Tracking', 'tracking', p.tracking)}`);
+        return this.wooCard(p, __('Shipping', 'easy-email-builder-lite'), `${this.wooRow(__('Method', 'easy-email-builder-lite'), 'method', p.method)}${this.wooRow(__('Address', 'easy-email-builder-lite'), 'address', p.address)}${this.wooRow(__('Tracking', 'easy-email-builder-lite'), 'tracking', p.tracking)}`);
       case 'payment':
-        return this.wooCard(p, 'Payment', `${this.wooRow('Method', 'method', p.method)}${this.wooRow('Card ending', 'last4', p.last4)}`);
+        return this.wooCard(p, __('Payment', 'easy-email-builder-lite'), `${this.wooRow(__('Method', 'easy-email-builder-lite'), 'method', p.method)}${this.wooRow(__('Card ending', 'easy-email-builder-lite'), 'last4', p.last4)}`);
       case 'store_address':
-        return this.wooCard(p, 'Contact us', `
+        return this.wooCard(p, __('Contact us', 'easy-email-builder-lite'), `
           <div class="editable" data-field="name" style="font-weight:700;font-size:14.5px;">${u.rich(p.name)}</div>
           <div class="editable" data-field="address" style="margin-top:4px;color:#374151;font-size:12.5px;">${u.rich(p.address)}</div>
           <div style="margin-top:8px;color:#6B7280;font-size:12px;"><span class="editable" data-field="phone">${u.rich(p.phone)}</span> · <span class="editable" data-field="email">${u.rich(p.email)}</span></div>`);
@@ -559,7 +569,7 @@ export default class EBRenderer {
     let rows = '';
     u.exporting = true;
     try {
-      rows = this.factory.withoutLocked(this.state.blocks).map(b => this.exportRow(b, mobileCssRules)).filter(Boolean).join('\n');
+      rows = this.factory.withoutProBlocks(this.state.blocks).map(b => this.exportRow(b, mobileCssRules)).filter(Boolean).join('\n');
     } finally {
       u.exporting = false;
     }
@@ -571,7 +581,7 @@ export default class EBRenderer {
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="color-scheme" content="light">
     <meta name="supported-color-schemes" content="light">
-    <title>${u.escapeHtml(title || 'Email')}</title>
+    <title>${u.escapeHtml(title || __('Email', 'easy-email-builder-lite'))}</title>
     <!--[if mso]>
     <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
     <![endif]-->
@@ -653,7 +663,7 @@ export default class EBRenderer {
         const margin = p.align === 'center' ? '0 auto' : (p.align === 'right' ? '0 0 0 auto' : '0');
         const src = u.outputImage(p.src) || this.brandLogoUrl({});
         if (!src) return '';
-        const img = `<img src="${u.escapeAttr(src)}" alt="Logo" height="${p.width}" style="height:${p.width}px;width:auto;display:block;margin:${margin};">`;
+        const img = `<img src="${u.escapeAttr(src)}" alt="${esc(__('Logo', 'easy-email-builder-lite'))}" height="${p.width}" style="height:${p.width}px;width:auto;display:block;margin:${margin};">`;
         inner = `<td align="${p.align}"${clsAttr} style="padding:${p.padY}px 24px;">${p.link ? `<a href="${u.escapeAttr(p.link)}" target="_blank">${img}</a>` : img}</td>`;
         break;
       }
@@ -729,7 +739,7 @@ export default class EBRenderer {
         const name = this.ownOrBrandText(p.brandName, 'brand_name');
         const brandRow = this.logoName(p.layout || 'none', logoImg, name ? `<span style="vertical-align:middle;font-weight:700;">${u.rich(name)}</span>` : '');
         inner = `<td align="center"${fbgAttrs}${clsAttr} style="${fbg.css}padding:${p.padY}px 24px;font-family:Arial,Helvetica,sans-serif;font-size:${p.fontSize}px;color:${p.color};line-height:1.6;">
-            ${brandRow ? `<div style="margin-bottom:12px;">${brandRow}</div>` : ''}${u.rich(this.ownOrBrandText(p.text, 'footer_text'))}<br><a href="${u.escapeAttr(p.unsubUrl || '#')}" style="color:${p.color};text-decoration:underline;">${u.rich(p.unsub)}</a>
+            ${brandRow ? `<div style="margin-bottom:12px;">${brandRow}</div>` : ''}${u.rich(this.ownOrBrandText(p.text, 'footer_text'))}${this.hasFooterLink(p) ? `<br><a href="${u.escapeAttr(p.unsubUrl)}" style="color:${p.color};text-decoration:underline;">${u.rich(p.unsub)}</a>` : ''}
           </td>`;
         break;
       }
@@ -798,7 +808,7 @@ export default class EBRenderer {
       case 'gallery': return this.galleryExportHtml(p, true);
       case 'progress': return `<div style="${this.plainBgCss(p)}margin-bottom:8px;font-family:Arial,sans-serif;"><div style="font-size:12px;font-weight:600;color:#171B21;margin-bottom:4px;">${u.rich(p.label)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${p.track};border-radius:20px;"><tr><td style="background:${p.color};width:${p.percent}%;height:8px;border-radius:20px;font-size:0;line-height:0;">&nbsp;</td><td></td></tr></table></div>`;
       case 'spacer': return `<div style="height:${p.height}px;line-height:${p.height}px;font-size:0;">&nbsp;</div>`;
-      case 'brandlogo': { const margin = p.align === 'center' ? '0 auto' : (p.align === 'right' ? '0 0 0 auto' : '0'); const src = u.outputImage(p.src) || this.brandLogoUrl({}); if (!src) return ''; const img = `<img src="${u.escapeAttr(src)}" alt="Logo" style="height:${p.width}px;width:auto;display:block;margin:${margin};">`; return `<div style="margin-bottom:8px;">${p.link ? `<a href="${u.escapeAttr(p.link)}">${img}</a>` : img}</div>`; }
+      case 'brandlogo': { const margin = p.align === 'center' ? '0 auto' : (p.align === 'right' ? '0 0 0 auto' : '0'); const src = u.outputImage(p.src) || this.brandLogoUrl({}); if (!src) return ''; const img = `<img src="${u.escapeAttr(src)}" alt="${esc(__('Logo', 'easy-email-builder-lite'))}" style="height:${p.width}px;width:auto;display:block;margin:${margin};">`; return `<div style="margin-bottom:8px;">${p.link ? `<a href="${u.escapeAttr(p.link)}">${img}</a>` : img}</div>`; }
       case 'section': {
         const nsb = this.bgCss(p);
         const secBg = `${nsb.attr ? ` bgcolor="${nsb.attr}"` : ''}${nsb.image ? ` background="${u.escapeAttr(nsb.image)}"` : ''}`;
@@ -823,7 +833,7 @@ export default class EBRenderer {
       const t = title === null ? defTitle : title;
       return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:${dashed ? '2px dashed ' + accent : '1px solid #E5E7EB'};border-radius:12px;border-collapse:separate;background:#FFFFFF;">${t ? `<tr><td style="padding:16px 20px 0;font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:${accent};">${u.escapeHtml(u.stripTags(t))}</td></tr>` : ''}<tr><td style="padding:12px 20px 18px;">${inner}</td></tr></table>`;
     };
-    const row = (label, val, bold) => (val === undefined || val === '') ? '' : `<tr><td valign="top" style="padding:6px 0;font-family:Arial,sans-serif;font-size:13px;color:#6B7280;">${label}</td><td valign="top" align="right" style="padding:6px 0 6px 16px;font-family:Arial,sans-serif;font-size:13px;color:#111827;text-align:right;${bold ? 'font-weight:700;' : ''}">${u.rich(val)}</td></tr>`;
+    const row = (label, val, bold) => (val === undefined || val === '') ? '' : `<tr><td valign="top" style="padding:6px 0;font-family:Arial,sans-serif;font-size:13px;color:#6B7280;">${esc(label)}</td><td valign="top" align="right" style="padding:6px 0 6px 16px;font-family:Arial,sans-serif;font-size:13px;color:#111827;text-align:right;${bold ? 'font-weight:700;' : ''}">${u.rich(val)}</td></tr>`;
     const kv = (...rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows.join('')}</table>`;
     switch (p.subtype) {
       case 'product':
@@ -836,17 +846,17 @@ export default class EBRenderer {
             ${p.buttonText ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;"><tr><td bgcolor="${accent}" style="background:${accent};border-radius:8px;"><a href="${u.escapeAttr(p.link || '')}" style="display:inline-block;padding:10px 18px;font-size:13px;font-weight:700;color:#FFFFFF;text-decoration:none;">${u.rich(p.buttonText)}</a></td></tr></table>` : ''}
           </td></tr></table>`;
       case 'order':
-        return card('Order summary', kv(row('Order number', p.number, true), row('Date', p.date), row('Items', p.items), row('Subtotal', p.subtotal), row('Shipping', p.shipping), row('Discount', p.discount), row('Tax', p.tax), row('Total', p.total, true)));
+        return card(__('Order summary', 'easy-email-builder-lite'), kv(row(__('Order number', 'easy-email-builder-lite'), p.number, true), row(__('Date', 'easy-email-builder-lite'), p.date), row(__('Items', 'easy-email-builder-lite'), p.items), row(__('Subtotal', 'easy-email-builder-lite'), p.subtotal), row(__('Shipping', 'easy-email-builder-lite'), p.shipping), row(__('Discount', 'easy-email-builder-lite'), p.discount), row(__('Tax', 'easy-email-builder-lite'), p.tax), row(__('Total', 'easy-email-builder-lite'), p.total, true)));
       case 'customer':
-        return card('Customer details', `<div style="font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">${u.rich(p.name)}</div><div style="color:#6B7280;font-size:13px;">${u.rich(p.email)}</div>${p.phone ? `<div style="color:#6B7280;font-size:13px;">${u.rich(p.phone)}</div>` : ''}${p.address ? `<div style="color:#374151;font-size:13px;margin-top:6px;">${u.rich(p.address)}</div>` : ''}</div>`);
+        return card(__('Customer details', 'easy-email-builder-lite'), `<div style="font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">${u.rich(p.name)}</div><div style="color:#6B7280;font-size:13px;">${u.rich(p.email)}</div>${p.phone ? `<div style="color:#6B7280;font-size:13px;">${u.rich(p.phone)}</div>` : ''}${p.address ? `<div style="color:#374151;font-size:13px;margin-top:6px;">${u.rich(p.address)}</div>` : ''}</div>`);
       case 'coupon':
         return card('', `<div style="text-align:center;font-family:Arial,sans-serif;"><div style="font-size:24px;font-weight:800;margin-bottom:14px;">${u.rich(p.amount)}</div><div style="display:inline-block;border:2px dashed ${accent};border-radius:10px;padding:12px 26px;font-family:'Courier New',monospace;font-size:22px;font-weight:700;letter-spacing:3px;color:${accent};">${u.rich(p.code)}</div><div style="font-size:13px;color:#374151;margin-top:14px;">${u.rich(p.note)}</div>${p.expiry ? `<div style="font-size:12px;color:#9CA3AF;margin-top:6px;">${u.rich(p.expiry)}</div>` : ''}</div>`, true);
       case 'shipping':
-        return card('Shipping', kv(row('Method', p.method), row('Address', p.address), row('Tracking', p.tracking)));
+        return card(__('Shipping', 'easy-email-builder-lite'), kv(row(__('Method', 'easy-email-builder-lite'), p.method), row(__('Address', 'easy-email-builder-lite'), p.address), row(__('Tracking', 'easy-email-builder-lite'), p.tracking)));
       case 'payment':
-        return card('Payment', kv(row('Method', p.method), row('Card ending', p.last4)));
+        return card(__('Payment', 'easy-email-builder-lite'), kv(row(__('Method', 'easy-email-builder-lite'), p.method), row(__('Card ending', 'easy-email-builder-lite'), p.last4)));
       case 'store_address':
-        return card('Contact us', `<div style="font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">${u.rich(p.name)}</div><div style="margin-top:4px;color:#374151;font-size:13px;">${u.rich(p.address)}</div><div style="margin-top:8px;color:#6B7280;font-size:12.5px;">${u.rich(p.phone)} · ${u.rich(p.email)}</div></div>`);
+        return card(__('Contact us', 'easy-email-builder-lite'), `<div style="font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">${u.rich(p.name)}</div><div style="margin-top:4px;color:#374151;font-size:13px;">${u.rich(p.address)}</div><div style="margin-top:8px;color:#6B7280;font-size:12.5px;">${u.rich(p.phone)} · ${u.rich(p.email)}</div></div>`);
       default: return '';
     }
   }

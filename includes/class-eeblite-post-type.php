@@ -26,6 +26,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 class EEBLite_Post_Type {
 
 	/**
+	 * Option that records that the roles received access.
+	 *
+	 * @var string
+	 */
+	const CAPS_OPTION = 'eeblite_role_access_granted';
+
+	/**
 	 * Registers hooks for capabilities, the template post type, and taxonomy.
 	 *
 	 * Hooks capability registration to run early during initialization and
@@ -59,13 +66,14 @@ class EEBLite_Post_Type {
 	/**
 	 * Grants template-management capability to administrator and editor roles.
 	 *
-	 * Checks the built-in administrator and editor roles and adds the
-	 * EEBLITE_CAPABILITY capability when the role exists and does not already
-	 * have it.
+	 * Runs once for each site, so access that a site owner removes later stays removed.
 	 *
 	 * @return void
 	 */
 	public function grant_role_caps() {
+		if ( get_option( self::CAPS_OPTION ) ) {
+			return;
+		}
 		foreach ( array( 'administrator', 'editor' ) as $role_name ) {
 			$role = get_role( $role_name );
 			if ( ! $role ) {
@@ -77,6 +85,7 @@ class EEBLite_Post_Type {
 				}
 			}
 		}
+		update_option( self::CAPS_OPTION, 1 );
 	}
 
 	/**

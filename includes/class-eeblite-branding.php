@@ -44,13 +44,6 @@ class EEBLite_Branding {
 	const PAGE_SLUG = 'eeblite-branding';
 
 	/**
-	 * Legacy option key used by previous branding implementations.
-	 *
-	 * @var string
-	 */
-	const LEGACY_OPTION_KEY = 'wpeb_branding';
-
-	/**
 	 * Initializes branding settings hooks.
 	 *
 	 * Registers the admin menu, settings, and required admin assets.
@@ -73,8 +66,9 @@ class EEBLite_Branding {
 	 * @return array Default branding settings.
 	 */
 	public static function defaults() {
+		$site_name = trim( wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ) );
 		return array(
-			'brand_name'   => 'Your Brand',
+			'brand_name'   => '' !== $site_name ? $site_name : __( 'Your Brand', 'easy-email-builder-lite' ),
 			'brand_logo'   => '',
 			'header_bg'    => '#0E7C66',
 			'header_color' => '#FFFFFF',
@@ -82,9 +76,9 @@ class EEBLite_Branding {
 			'button_color' => '#FFFFFF',
 			'footer_bg'    => '#F7F8F9',
 			'footer_color' => '#9AA1AC',
-			'footer_text'  => '123 Market Street, Suite 400, San Francisco, CA — You are receiving this because you subscribed.',
-			'unsub_text'   => 'Unsubscribe',
-			'unsub_url'    => '{{unsubscribe.url}}',
+			'footer_text'  => '',
+			'unsub_text'   => '',
+			'unsub_url'    => '',
 		);
 	}
 
@@ -107,29 +101,6 @@ class EEBLite_Branding {
 	}
 
 	/**
-	 * Migrates branding settings from a legacy option key to the current key.
-	 *
-	 * Preserves existing branding settings from the previous WP Email Builder
-	 * option. Copies the legacy value only when the current option is missing
-	 * or empty, then removes the legacy option.
-	 *
-	 * @param string $new_key Current branding option key.
-	 * @param string $old_key Legacy branding option key.
-	 * @return void
-	 */
-	private static function migrate_option_key( $new_key, $old_key ) {
-		$old = get_option( $old_key, null );
-		if ( null === $old || false === $old ) {
-			return;
-		}
-		$new = get_option( $new_key, null );
-		if ( ! is_array( $new ) || ! $new ) {
-			update_option( $new_key, $old );
-		}
-		delete_option( $old_key );
-	}
-
-	/**
 	 * Registers the Branding submenu under Email Templates.
 	 *
 	 * Restricts access to users who have the manage_options capability.
@@ -148,7 +119,7 @@ class EEBLite_Branding {
 	}
 
 	/**
-	 * Registers the branding settings and migrates legacy option data.
+	 * Registers the branding settings.
 	 *
 	 * Configures the branding option with its sanitization callback
 	 * and default values.
@@ -156,8 +127,6 @@ class EEBLite_Branding {
 	 * @return void
 	 */
 	public function register_settings() {
-		self::migrate_option_key( self::OPTION_KEY, self::LEGACY_OPTION_KEY );
-
 		register_setting(
 			self::GROUP,
 			self::OPTION_KEY,
@@ -194,15 +163,9 @@ class EEBLite_Branding {
 			'button_color' => $this->sanitize_color( $input['button_color'] ?? '', $defaults['button_color'] ),
 			'footer_bg'    => $this->sanitize_color( $input['footer_bg'] ?? '', $defaults['footer_bg'] ),
 			'footer_color' => $this->sanitize_color( $input['footer_color'] ?? '', $defaults['footer_color'] ),
-			'footer_text'  => isset( $input['footer_text'] ) && '' !== trim( $input['footer_text'] )
-				? sanitize_textarea_field( $input['footer_text'] )
-				: $defaults['footer_text'],
-			'unsub_text'   => isset( $input['unsub_text'] ) && '' !== trim( $input['unsub_text'] )
-				? sanitize_text_field( $input['unsub_text'] )
-				: $defaults['unsub_text'],
-			'unsub_url'    => isset( $input['unsub_url'] ) && '' !== trim( $input['unsub_url'] )
-				? sanitize_text_field( $input['unsub_url'] )
-				: $defaults['unsub_url'],
+			'footer_text'  => isset( $input['footer_text'] ) ? sanitize_textarea_field( $input['footer_text'] ) : '',
+			'unsub_text'   => isset( $input['unsub_text'] ) ? sanitize_text_field( $input['unsub_text'] ) : '',
+			'unsub_url'    => isset( $input['unsub_url'] ) ? sanitize_text_field( $input['unsub_url'] ) : '',
 		);
 	}
 

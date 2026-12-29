@@ -1,11 +1,13 @@
+import { __, esc } from './eb-i18n.js';
+
 const ICONS = {
+  lock:'<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   social:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2"/>',
   video:'<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4Z"/>',
   testimonial:'<path d="M4 5h16v10H8l-4 4Z"/>',
   table:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 16h18M9 4v16"/>',
   signature:'<path d="M4 20h4L18 10l-4-4L4 16Z"/><path d="M14 6l4 4"/>',
   subscription:'<path d="M4 4v6h6M20 20v-6h-6"/><path d="M4.5 15a8 8 0 0 0 14.7 2.5M19.5 9A8 8 0 0 0 4.8 6.5"/>',
-  lock:'<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   heading:'<path d="M6 4v16M18 4v16M6 12h12"/>',
   text:'<path d="M4 6h16M4 12h10M4 18h13"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5-9 9"/>',
@@ -48,22 +50,22 @@ const ICONS = {
 
 
 const LIST_ICONS = [
-  { value: 'lucide:check', label: 'Check', svg: '<path d="M20 6 9 17l-5-5"/>' },
-  { value: 'lucide:check-circle', label: 'Check circle', svg: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>' },
-  { value: 'lucide:star', label: 'Star', svg: '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/>' },
-  { value: 'lucide:heart', label: 'Heart', svg: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>' },
-  { value: 'lucide:truck', label: 'Truck', svg: '<path d="M14 18V6a2 2 0 0 0-2-2H4v14h10Z"/><path d="M14 9h4l3 4v5h-7"/><circle cx="7.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/>' },
-  { value: 'lucide:package', label: 'Package', svg: '<path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/>' },
-  { value: 'lucide:shield-check', label: 'Shield check', svg: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/>' },
-  { value: 'lucide:phone', label: 'Phone', svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12.81 19.79 19.79 0 0 1 1.09 4.14 2 2 0 0 1 3.07 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.98.72 2.92a2 2 0 0 1-.45 2.11L7.09 10a16 16 0 0 0 6.91 6.91l1.27-1.27a2 2 0 0 1 2.11-.45c.94.35 1.92.59 2.92.72A2 2 0 0 1 22 16.92Z"/>' },
-  { value: 'lucide:mail', label: 'Mail', svg: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>' },
-  { value: 'lucide:message-circle', label: 'Message', svg: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>' },
-  { value: 'lucide:gift', label: 'Gift', svg: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>' },
-  { value: 'lucide:clock', label: 'Clock', svg: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>' },
-  { value: 'lucide:map-pin', label: 'Location', svg: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>' },
-  { value: 'lucide:zap', label: 'Zap', svg: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14Z"/>' },
-  { value: 'lucide:badge-check', label: 'Badge check', svg: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>' },
-  { value: 'lucide:arrow-right', label: 'Arrow right', svg: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>' }
+  { value: 'lucide:check', label: __('Check', 'easy-email-builder-lite'), svg: '<path d="M20 6 9 17l-5-5"/>' },
+  { value: 'lucide:check-circle', label: __('Check circle', 'easy-email-builder-lite'), svg: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>' },
+  { value: 'lucide:star', label: __('Star', 'easy-email-builder-lite'), svg: '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/>' },
+  { value: 'lucide:heart', label: __('Heart', 'easy-email-builder-lite'), svg: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>' },
+  { value: 'lucide:truck', label: __('Truck', 'easy-email-builder-lite'), svg: '<path d="M14 18V6a2 2 0 0 0-2-2H4v14h10Z"/><path d="M14 9h4l3 4v5h-7"/><circle cx="7.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/>' },
+  { value: 'lucide:package', label: __('Package', 'easy-email-builder-lite'), svg: '<path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/>' },
+  { value: 'lucide:shield-check', label: __('Shield check', 'easy-email-builder-lite'), svg: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/>' },
+  { value: 'lucide:phone', label: __('Phone', 'easy-email-builder-lite'), svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12.81 19.79 19.79 0 0 1 1.09 4.14 2 2 0 0 1 3.07 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.98.72 2.92a2 2 0 0 1-.45 2.11L7.09 10a16 16 0 0 0 6.91 6.91l1.27-1.27a2 2 0 0 1 2.11-.45c.94.35 1.92.59 2.92.72A2 2 0 0 1 22 16.92Z"/>' },
+  { value: 'lucide:mail', label: __('Mail', 'easy-email-builder-lite'), svg: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>' },
+  { value: 'lucide:message-circle', label: __('Message', 'easy-email-builder-lite'), svg: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>' },
+  { value: 'lucide:gift', label: __('Gift', 'easy-email-builder-lite'), svg: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>' },
+  { value: 'lucide:clock', label: __('Clock', 'easy-email-builder-lite'), svg: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>' },
+  { value: 'lucide:map-pin', label: __('Location', 'easy-email-builder-lite'), svg: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>' },
+  { value: 'lucide:zap', label: __('Zap', 'easy-email-builder-lite'), svg: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14Z"/>' },
+  { value: 'lucide:badge-check', label: __('Badge check', 'easy-email-builder-lite'), svg: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>' },
+  { value: 'lucide:arrow-right', label: __('Arrow right', 'easy-email-builder-lite'), svg: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>' }
 ];
 
 let idCounter = 1;
@@ -73,17 +75,17 @@ export default class EBUtils {
     this.config = config || {};
 
     this.PLACEHOLDER_IMG = this.config.placeholderImage || ('data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="260"><rect width="100%" height="100%" fill="#EEF1F4"/><text x="50%" y="50%" font-family="Arial, sans-serif" font-size="18" fill="#9AA1AC" text-anchor="middle" dominant-baseline="middle">Click "Choose Image" to set a real image</text></svg>`
+      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="260"><rect width="100%" height="100%" fill="#EEF1F4"/><text x="50%" y="50%" font-family="Arial, sans-serif" font-size="18" fill="#9AA1AC" text-anchor="middle" dominant-baseline="middle">${esc(__('Click "Choose Image" to set a real image', 'easy-email-builder-lite'))}</text></svg>`
     ));
     this.BROKEN_IMG = this.config.brokenImage || ('data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200"><rect width="100%" height="100%" fill="#FBEAE9"/><text x="50%" y="50%" font-family="Arial, sans-serif" font-size="15" fill="#D6483F" text-anchor="middle" dominant-baseline="middle">Image failed to load — check the URL</text></svg>`
+      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200"><rect width="100%" height="100%" fill="#FBEAE9"/><text x="50%" y="50%" font-family="Arial, sans-serif" font-size="15" fill="#D6483F" text-anchor="middle" dominant-baseline="middle">${esc(__('Image failed to load — check the URL', 'easy-email-builder-lite'))}</text></svg>`
     ));
 
     this.MERGE_TAGS = (this.config.mergeTags && this.config.mergeTags.length)
       ? this.config.mergeTags.map(g => ({ group: g.group, tags: g.tags }))
       : [
-        { group: 'Customer', tags: [['{{customer.first_name}}', 'First name'], ['{{customer.last_name}}', 'Last name'], ['{{customer.email}}', 'Email']] },
-        { group: 'Site', tags: [['{{site.name}}', 'Site name'], ['{{site.url}}', 'Site URL']] }
+        { group: __('Customer', 'easy-email-builder-lite'), tags: [['{{customer.first_name}}', __('First name', 'easy-email-builder-lite')], ['{{customer.last_name}}', __('Last name', 'easy-email-builder-lite')], ['{{customer.email}}', __('Email', 'easy-email-builder-lite')]] },
+        { group: __('Site', 'easy-email-builder-lite'), tags: [['{{site.name}}', __('Site name', 'easy-email-builder-lite')], ['{{site.url}}', __('Site URL', 'easy-email-builder-lite')]] }
       ];
 
     this.LIST_ICONS = LIST_ICONS;
@@ -311,7 +313,7 @@ export default class EBUtils {
       }
       Array.from(element.attributes).forEach((attribute) => {
         const name = attribute.name.toLowerCase();
-        const resetLink = /\{\{\s*user\.reset_password_link\s*\}\}/i.test(attribute.value);
+        const resetLink = /\{\{\s*user\.reset_password_link\s*(?:\|[^{}]*)?\}\}/i.test(attribute.value);
         if (name.startsWith('on') || (!globalAttributes.has(name) && !urlAttributes.has(name))) {
           element.removeAttribute(attribute.name);
         } else if (resetLink && !(tag === 'a' && name === 'href' && /^\{\{\s*user\.reset_password_link\s*\}\}$/i.test(attribute.value.trim()))) {
@@ -372,8 +374,8 @@ export default class EBUtils {
   }
 
   mergeTagSelect(field) {
-    const opts = this.MERGE_TAGS.map(g => `<optgroup label="${g.group}">${g.tags.map(([tag, label]) => `<option value="${tag}">${label}</option>`).join('')}</optgroup>`).join('');
-    return `<select class="mtag-select" data-mtag-for="${field}"><option value="">{ } tag</option>${opts}</select>`;
+    const opts = this.MERGE_TAGS.map(g => `<optgroup label="${esc(g.group)}">${g.tags.map(([tag, label]) => `<option value="${tag}">${esc(label)}</option>`).join('')}</optgroup>`).join('');
+    return `<select class="mtag-select" data-mtag-for="${field}"><option value="">${esc(__('{ } tag', 'easy-email-builder-lite'))}</option>${opts}</select>`;
   }
 
   starString(value, max) {

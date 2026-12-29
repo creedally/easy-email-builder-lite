@@ -11,6 +11,10 @@ import EBDrag from './class-eb-drag.js';
 import EBCategoryPicker from './class-eb-category-picker.js';
 import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
+import { __, _n, sprintf, esc } from './eb-i18n.js';
+
+const VALIGN_LABELS = { top: __('Top', 'easy-email-builder-lite'), middle: __('Middle', 'easy-email-builder-lite'), bottom: __('Bottom', 'easy-email-builder-lite') };
+const TRANSFORM_LABELS = { none: __('None', 'easy-email-builder-lite'), uppercase: __('Uppercase', 'easy-email-builder-lite'), capitalize: __('Capitalize', 'easy-email-builder-lite') };
 
 // Fields that hold an address, checked when the user leaves them.
 const LINK_FIELDS = new Set(['link', 'unsubUrl', 'tracking', 'src', 'logo', 'thumb', 'photo', 'image', 'bgImage']);
@@ -130,7 +134,7 @@ export default class EBBuilder {
 
   async confirmReplace() {
     if (!this.hasWork()) return true;
-    return this.confirmDialog('The current design in this template will be replaced. You can still undo this until you save.', { title: 'Replace the current design?', confirmText: 'Yes, replace it' });
+    return this.confirmDialog(__('The current design in this template will be replaced. You can still undo this until you save.', 'easy-email-builder-lite'), { title: __('Replace the current design?', 'easy-email-builder-lite'), confirmText: __('Yes, replace it', 'easy-email-builder-lite') });
   }
 
   async applyTemplate(t) {
@@ -145,19 +149,21 @@ export default class EBBuilder {
     this.htmlMode.warnings = [];
     const nameEl = document.getElementById('tplName');
     const current = nameEl ? nameEl.value.trim() : '';
-    if (nameEl && (!current || current === 'Untitled template' || current === this.autoName)) {
-      this.autoName = t.id === 'blank' ? 'Untitled template' : t.name;
+    if (nameEl && (!current || current === __('Untitled template', 'easy-email-builder-lite') || current === this.autoName)) {
+      this.autoName = t.id === 'blank' ? __('Untitled template', 'easy-email-builder-lite') : t.name;
       nameEl.value = this.autoName;
     }
     this.history.push();
     this.refreshAll();
     this.gallery.close();
-    this.toast(`"${t.name}" template loaded`);
+    this.toast(sprintf(
+        /* translators: %s: template name. */
+        __('"%s" template loaded', 'easy-email-builder-lite'), t.name));
   }
 
   loadInitialData() {
     const tplNameEl = document.getElementById('tplName');
-    if (tplNameEl) tplNameEl.value = this.config.templateName || 'Untitled template';
+    if (tplNameEl) tplNameEl.value = this.config.templateName || __('Untitled template', 'easy-email-builder-lite');
     this.categoryPicker.set(this.config.category);
     const d = this.config.initialData;
     if (d && d.mode === 'html' && typeof d.html === 'string') {
@@ -193,11 +199,11 @@ export default class EBBuilder {
   async confirmDialog(text, opts = {}) {
     const res = await Swal.fire({
       icon: opts.icon || 'warning',
-      title: opts.title || 'Are you sure?',
+      title: opts.title || __('Are you sure?', 'easy-email-builder-lite'),
       text,
       showCancelButton: true,
-      confirmButtonText: opts.confirmText || 'Yes, continue',
-      cancelButtonText: 'Cancel',
+      confirmButtonText: opts.confirmText || __('Yes, continue', 'easy-email-builder-lite'),
+      cancelButtonText: __('Cancel', 'easy-email-builder-lite'),
       confirmButtonColor: opts.danger ? '#D6483F' : '#0E7C66',
       cancelButtonColor: '#6B7280',
       reverseButtons: true,
@@ -206,7 +212,7 @@ export default class EBBuilder {
     return res.isConfirmed;
   }
 
-  showError(text, title = 'Something went wrong') {
+  showError(text, title = __('Something went wrong', 'easy-email-builder-lite')) {
     Swal.fire({ icon: 'error', title, text, confirmButtonColor: '#0E7C66' });
   }
 
@@ -215,24 +221,24 @@ export default class EBBuilder {
     if (!wrap) return;
     wrap.innerHTML = `<div class="pro-notice">
       <span class="pro-notice-icon">${this.utils.icon('lock')}</span>
-      <strong>Pro feature</strong>
-      <p>Saved &amp; Global blocks are only available in the Pro version.</p>
-      <a class="pro-notice-link" href="${this.utils.escapeAttr(this.config.upgradeUrl || '')}" target="_blank" rel="noopener">Upgrade to Pro</a>
+      <strong>${esc(__('Pro feature', 'easy-email-builder-lite'))}</strong>
+      <p>${esc(__('Saved & Global blocks are only available in the Pro version.', 'easy-email-builder-lite'))}</p>
+      <a class="pro-notice-link" href="${this.utils.escapeAttr(this.config.upgradeUrl || '')}" target="_blank" rel="noopener">${esc(__('Upgrade to Pro', 'easy-email-builder-lite'))}</a>
     </div>`;
   }
 
   // Pro blocks are shown as a preview of the separate Pro plugin; none of their code is included here.
   proBlockToast() {
-    this.toast('This is a Pro block — upgrade to unlock it', { url: this.config.upgradeUrl, label: 'Upgrade to Pro' });
+    this.toast(__('This block is available in Easy Email Builder Pro.', 'easy-email-builder-lite'), { url: this.config.upgradeUrl, label: __('Upgrade to Pro', 'easy-email-builder-lite') });
   }
 
   renderLibrary() {
     const u = this.utils, f = this.factory;
     const chipHtml = (type, label, isWoo) => {
       const iconKey = isWoo ? type.split(':')[1] : type;
-      const locked = f.isLocked(type);
-      return `<div class="block-chip${isWoo ? ' woo-chip' : ''}${locked ? ' is-locked' : ''}" draggable="${locked ? 'false' : 'true'}" data-newtype="${type}" title="${locked ? 'Pro block — upgrade to unlock' : ''}">
-        ${u.icon(iconKey)}<span>${label}</span>${locked ? '<span class="pro-badge">' + u.icon('lock') + 'PRO</span>' : ''}
+      const isPro = f.isProType(type);
+      return `<div class="block-chip${isWoo ? ' woo-chip' : ''}${isPro ? ' is-locked' : ''}" draggable="${isPro ? 'false' : 'true'}" data-newtype="${type}" title="${isPro ? esc(__('Available in Easy Email Builder Pro', 'easy-email-builder-lite')) : ''}">
+        ${u.icon(iconKey)}<span>${esc(label)}</span>${isPro ? '<span class="pro-badge">' + u.icon('lock') + 'PRO</span>' : ''}
       </div>`;
     };
     document.getElementById('libContent').innerHTML = f.LIB_CONTENT.map(([t, l]) => chipHtml(t, l)).join('');
@@ -258,7 +264,7 @@ export default class EBBuilder {
       // Dragging is not possible on touch screens or by keyboard, so a click adds the block too.
       el.setAttribute('role', 'button');
       el.setAttribute('tabindex', '0');
-      el.title = 'Drag onto the email, or click to add';
+      el.title = __('Drag onto the email, or click to add', 'easy-email-builder-lite');
       el.addEventListener('click', () => this.addFromPalette(el.dataset.newtype));
       el.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.addFromPalette(el.dataset.newtype); }
@@ -281,20 +287,20 @@ export default class EBBuilder {
   }
 
   // Tells the user above the email about Pro blocks that are in this template.
-  refreshLockedSummary() {
-    const el = document.getElementById('lockedSummary');
+  refreshProSummary() {
+    const el = document.getElementById('proSummary');
     if (!el) return;
     const f = this.factory;
-    const count = list => (list || []).reduce((n, b) => n + (f.isBlockLocked(b) ? 1 : 0)
+    const count = list => (list || []).reduce((n, b) => n + (f.isProBlock(b) ? 1 : 0)
       + (b.type === 'group' ? count(b.props.blocks) : 0)
       + (b.type === 'section' ? (b.props.columns || []).reduce((c, col) => c + count(col.blocks), 0) : 0), 0);
     const n = this.state.mode === 'html' ? 0 : count(this.state.blocks);
     el.hidden = !n;
-    el.innerHTML = n ? `<span>${f.lockedSummaryText(n)}</span>${f.licenceLinks(this.state.currentTemplateId)}` : '';
+    el.innerHTML = n ? `<span>${f.proSummaryText(n)}</span>${f.proLink(this.state.currentTemplateId)}` : '';
   }
 
   renderCanvas() {
-    this.refreshLockedSummary();
+    this.refreshProSummary();
     if (this.state.mode === 'html') { this.htmlMode.renderPreview(); return; }
     this.renderer.renderCanvas();
     this.attachNestedEvents();
@@ -313,25 +319,25 @@ export default class EBBuilder {
     if (this.state.mode === 'html') { this.htmlMode.renderSettings(); return; }
     const b = this.state.selectedId ? this.state.getBlock(this.state.selectedId) : null;
     if (!b) {
-      this.settingsEl.innerHTML = `<div class="settings-empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m0 6v4a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2v-4m0-6V5a2 2 0 0 0-2-2h-4"></path></svg>Select a block to edit its content, style, and advanced settings.</div>`;
+      this.settingsEl.innerHTML = `<div class="settings-empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m0 6v4a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2v-4m0-6V5a2 2 0 0 0-2-2h-4"></path></svg>${esc(__('Select a block to edit its content, style, and advanced settings.', 'easy-email-builder-lite'))}</div>`;
       return;
     }
     const blockLabel = this.utils.escapeHtml(this.blockListLabel(b));
     const blockPreview = this.utils.escapeHtml(this.blockListPreview(b));
-    if (this.factory.isBlockLocked(b)) {
+    if (this.factory.isProBlock(b)) {
       this.settingsEl.innerHTML = `
       <div class="selected-block-heading">
         <span class="selected-block-icon">${this.blockListIcon(b)}</span>
         <strong class="selected-block-name">${blockLabel}</strong>
       </div>
-      <div class="panel-section" style="border-bottom:none;">${this.renderer.lockedPanelHtml(b)}</div>`;
+      <div class="panel-section" style="border-bottom:none;">${this.renderer.proPanelHtml(b)}</div>`;
       return;
     }
     this.settingsEl.innerHTML = `
       <div class="tabs">
-        <button data-tab="content" class="${this.activeTab === 'content' ? 'active' : ''}">Content</button>
-        <button data-tab="style" class="${this.activeTab === 'style' ? 'active' : ''}">Style</button>
-        <button data-tab="advanced" class="${this.activeTab === 'advanced' ? 'active' : ''}">Advanced</button>
+        <button data-tab="content" class="${this.activeTab === 'content' ? 'active' : ''}">${esc(__('Content', 'easy-email-builder-lite'))}</button>
+        <button data-tab="style" class="${this.activeTab === 'style' ? 'active' : ''}">${esc(__('Style', 'easy-email-builder-lite'))}</button>
+        <button data-tab="advanced" class="${this.activeTab === 'advanced' ? 'active' : ''}">${esc(__('Advanced', 'easy-email-builder-lite'))}</button>
       </div>
       <div class="selected-block-heading">
         <span class="selected-block-icon">${this.blockListIcon(b)}</span>
@@ -369,7 +375,7 @@ export default class EBBuilder {
   deviceBar(b) {
     if (!this.isMobile()) return '';
     const has = b.props.mobile && Object.keys(b.props.mobile).length;
-    return `<div class="note" style="background:#EEF6FF;border:1px solid #BFD9F5;padding:8px 10px;border-radius:6px;margin-bottom:10px;">📱 Mobile View: These changes will apply only to mobile devices.${has ? '<br><button type="button" class="btn" data-reset-mobile style="margin-top:6px;">Reset mobile styles</button>' : ''}</div>`;
+    return `<div class="note" style="background:#EEF6FF;border:1px solid #BFD9F5;padding:8px 10px;border-radius:6px;margin-bottom:10px;">📱 <span>${esc(__('Mobile view: these changes will apply only to mobile devices.', 'easy-email-builder-lite'))}</span>${has ? `<br><button type="button" class="btn" data-reset-mobile style="margin-top:6px;">${esc(__('Reset mobile styles', 'easy-email-builder-lite'))}</button>` : ''}</div>`;
   }
   selectBlock(id) {
     this.state.selectedId = id;
@@ -404,7 +410,7 @@ export default class EBBuilder {
     this.history.push();
     this.renderCanvas();
     this.renderSettings();
-    this.toast('Block deleted — use Undo to bring it back');
+    this.toast(__('Block deleted — use Undo to bring it back', 'easy-email-builder-lite'));
   }
 
   commitEditableField(id, editEl) {
@@ -522,20 +528,20 @@ export default class EBBuilder {
     bar.className = 'eb-inline-toolbar';
     bar.hidden = true;
     bar.innerHTML = `<div class="eb-inline-toolbar-row">
-        <button type="button" data-inline="bold" title="Bold"><strong>B</strong></button>
-        <button type="button" data-inline="italic" title="Italic"><em>I</em></button>
-        <button type="button" data-inline="underline" title="Underline"><u>U</u></button>
-        <button type="button" data-inline="strikeThrough" title="Strikethrough"><s>S</s></button>
-        <label class="eb-inline-color" title="Text color"><span>A</span><input type="color" data-inline="foreColor" value="#171B21"></label>
-        <label class="eb-inline-color" title="Highlight color"><span>H</span><input type="color" data-inline="hiliteColor" value="#FFF2A8"></label>
-        <button type="button" data-inline="link" title="Add link">Link</button>
-        <button type="button" data-inline="unlink" title="Remove link">Unlink</button>
-        <button type="button" data-inline="removeFormat" title="Clear formatting">Clear</button>
+        <button type="button" data-inline="bold" title="${esc(__('Bold', 'easy-email-builder-lite'))}"><strong>B</strong></button>
+        <button type="button" data-inline="italic" title="${esc(__('Italic', 'easy-email-builder-lite'))}"><em>I</em></button>
+        <button type="button" data-inline="underline" title="${esc(__('Underline', 'easy-email-builder-lite'))}"><u>U</u></button>
+        <button type="button" data-inline="strikeThrough" title="${esc(__('Strikethrough', 'easy-email-builder-lite'))}"><s>S</s></button>
+        <label class="eb-inline-color" title="${esc(__('Text color', 'easy-email-builder-lite'))}"><span>A</span><input type="color" data-inline="foreColor" value="#171B21"></label>
+        <label class="eb-inline-color" title="${esc(__('Highlight color', 'easy-email-builder-lite'))}"><span>H</span><input type="color" data-inline="hiliteColor" value="#FFF2A8"></label>
+        <button type="button" data-inline="link" title="${esc(__('Add link', 'easy-email-builder-lite'))}">${esc(__('Link', 'easy-email-builder-lite'))}</button>
+        <button type="button" data-inline="unlink" title="${esc(__('Remove link', 'easy-email-builder-lite'))}">${esc(__('Unlink', 'easy-email-builder-lite'))}</button>
+        <button type="button" data-inline="removeFormat" title="${esc(__('Clear formatting', 'easy-email-builder-lite'))}">${esc(__('Clear', 'easy-email-builder-lite'))}</button>
       </div>
       <div class="eb-inline-toolbar-link" hidden>
         <input type="text" data-inline-url placeholder="https://example.com" spellcheck="false">
-        <button type="button" data-inline="apply-link">Apply</button>
-        <button type="button" data-inline="cancel-link" aria-label="Cancel link">×</button>
+        <button type="button" data-inline="apply-link">${esc(__('Apply', 'easy-email-builder-lite'))}</button>
+        <button type="button" data-inline="cancel-link" aria-label="${esc(__('Cancel link', 'easy-email-builder-lite'))}">×</button>
       </div>`;
     document.body.appendChild(bar);
     this.inlineToolbar = bar;
@@ -671,7 +677,7 @@ export default class EBBuilder {
     const input = bar.querySelector('[data-inline-url]');
     const safe = this.utils.safeUrl(input.value, { allowMergeTag: true, allowResetLink: true });
     if (!safe) {
-      this.toast('Enter a valid http(s), mailto, tel, or merge-tag URL');
+      this.toast(__('Enter a valid http(s), mailto, tel, or merge-tag URL', 'easy-email-builder-lite'));
       return;
     }
     this.applyInlineCommand('createLink', safe);
@@ -745,13 +751,13 @@ export default class EBBuilder {
     const picker = document.createElement('div');
     picker.className = 'nested-picker';
     const opts = [
-      ['heading', 'Heading'], ['text', 'Text'], ['image', 'Image'], ['button', 'Button'], ['social', 'Social'], ['divider', 'Divider'], ['html', 'HTML'],
-      ['video', 'Video'], ['rating', 'Rating'], ['testimonial', 'Quote'], ['iconlist', 'Icon list'], ['table', 'Table'], ['signature', 'Signature'], ['gallery', 'Gallery'], ['progress', 'Progress'],
-      ['woo:product', 'Product'], ['woo:order', 'Order'], ['woo:customer', 'Customer'], ['woo:coupon', 'Coupon'], ['woo:shipping', 'Shipping'], ['woo:payment', 'Payment'], ['woo:subscription', 'Subscription'], ['woo:store_address', 'Store address']
+      ['heading', __('Heading', 'easy-email-builder-lite')], ['text', __('Text', 'easy-email-builder-lite')], ['image', __('Image', 'easy-email-builder-lite')], ['button', __('Button', 'easy-email-builder-lite')], ['social', __('Social', 'easy-email-builder-lite')], ['divider', __('Divider', 'easy-email-builder-lite')], ['html', 'HTML'],
+      ['video', __('Video', 'easy-email-builder-lite')], ['rating', __('Rating', 'easy-email-builder-lite')], ['testimonial', __('Quote', 'easy-email-builder-lite')], ['iconlist', __('Icon list', 'easy-email-builder-lite')], ['table', __('Table', 'easy-email-builder-lite')], ['signature', __('Signature', 'easy-email-builder-lite')], ['gallery', __('Gallery', 'easy-email-builder-lite')], ['progress', __('Progress', 'easy-email-builder-lite')],
+      ['woo:product', __('Product', 'easy-email-builder-lite')], ['woo:order', __('Order', 'easy-email-builder-lite')], ['woo:customer', __('Customer', 'easy-email-builder-lite')], ['woo:coupon', __('Coupon', 'easy-email-builder-lite')], ['woo:shipping', __('Shipping', 'easy-email-builder-lite')], ['woo:payment', __('Payment', 'easy-email-builder-lite')], ['woo:subscription', __('Subscription', 'easy-email-builder-lite')], ['woo:store_address', __('Store address', 'easy-email-builder-lite')]
     ];
     picker.innerHTML = opts.map(([t, l]) => {
-      const locked = f.isLocked(t);
-      return `<button data-picktype="${t}" class="${locked ? 'is-locked' : ''}" title="${locked ? 'Pro block — upgrade to unlock' : ''}">${l}${locked ? ' ' + u.icon('lock') : ''}</button>`;
+      const isPro = f.isProType(t);
+      return `<button data-picktype="${t}" class="${isPro ? 'is-locked' : ''}" title="${isPro ? esc(__('Available in Easy Email Builder Pro', 'easy-email-builder-lite')) : ''}">${esc(l)}${isPro ? ' ' + u.icon('lock') : ''}</button>`;
     }).join('');
     const rect = anchor.getBoundingClientRect();
     (document.getElementById('eb-app') || document.body).appendChild(picker);
@@ -763,7 +769,7 @@ export default class EBBuilder {
     this.activePicker = picker;
     picker.querySelectorAll('button').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (f.isLocked(btn.dataset.picktype)) { this.proBlockToast(); return; }
+        if (f.isProType(btn.dataset.picktype)) { this.proBlockToast(); return; }
         const [type, subtype] = btn.dataset.picktype.split(':');
         const section = this.state.getBlock(secId);
         const nb = f.newBlock(type, subtype);
@@ -792,7 +798,7 @@ export default class EBBuilder {
       const loc = this.state.locate(this.dragBlockId);
       if (!loc) { this.dragBlockId = null; return; }
       if (canAccept && !canAccept(loc.list[loc.index].type)) {
-        this.toast("That block type can't go inside a Group");
+        this.toast(__('That block type can\'t go inside a Group', 'easy-email-builder-lite'));
         this.dragBlockId = null;
         return;
       }
@@ -818,7 +824,7 @@ export default class EBBuilder {
       }
       if (!newB) return;
       if (canAccept && !canAccept(newB.type)) {
-        this.toast("That block type can't go inside a Group");
+        this.toast(__('That block type can\'t go inside a Group', 'easy-email-builder-lite'));
         return;
       }
       targetList.splice(targetIndex, 0, newB);
@@ -954,34 +960,34 @@ export default class EBBuilder {
     const u = this.utils;
     if (b.type === 'woo') return this.wooPanel.contentFields(b);
     switch (b.type) {
-      case 'header': return `<div class="field"><label>Layout</label><select data-field="layout">
-          <option value="text_only" ${p.layout === 'text_only' ? 'selected' : ''}>Only brand name</option>
-          <option value="logo_only" ${p.layout === 'logo_only' ? 'selected' : ''}>Only logo</option>
-          <option value="logo_text" ${p.layout === 'logo_text' ? 'selected' : ''}>Logo with brand name</option>
+      case 'header': return `<div class="field"><label>${esc(__('Layout', 'easy-email-builder-lite'))}</label><select data-field="layout">
+          <option value="text_only" ${p.layout === 'text_only' ? 'selected' : ''}>${esc(__('Only brand name', 'easy-email-builder-lite'))}</option>
+          <option value="logo_only" ${p.layout === 'logo_only' ? 'selected' : ''}>${esc(__('Only logo', 'easy-email-builder-lite'))}</option>
+          <option value="logo_text" ${p.layout === 'logo_text' ? 'selected' : ''}>${esc(__('Logo with brand name', 'easy-email-builder-lite'))}</option>
         </select></div>`
-        + (p.layout !== 'text_only' ? this.imageFieldHtml('logo', 'Logo', p.logo) : '')
-        + (p.layout !== 'logo_only' ? this.textField('text', 'Brand name text', p.text, true) : '');
-      case 'brandlogo': return this.imageFieldHtml('src', 'Logo image', p.src) + this.textField('link', 'Link URL (optional)', p.link);
-      case 'heading': return this.textareaField('text', 'Text', p.text, true);
-      case 'text': return this.textareaField('text', 'Text', p.text, true) + `<p class="note">Tip: put **double asterisks** around words to make them bold.</p>`;
-      case 'image': return this.imageFieldHtml('src', 'Image', p.src) + this.textField('alt', 'Alt text', p.alt) + this.textField('link', 'Link URL (optional)', p.link);
-      case 'button': return this.textField('text', 'Button text', p.text, true) + this.textField('link', 'Link URL', p.link);
-      case 'divider': return `<p class="note">No content fields for dividers — see Style tab.</p>`;
-      case 'spacer': return `<p class="note">No content fields for spacers — see Style tab.</p>`;
-      case 'html': return `<div class="field"><label>Raw HTML</label><textarea class="code" data-field="code">${u.escapeHtml(p.code)}</textarea></div><p class="note">Written directly into the exported email. You are responsible for keeping it email-client-safe.</p>`;
+        + (p.layout !== 'text_only' ? this.imageFieldHtml('logo', __('Logo', 'easy-email-builder-lite'), p.logo) : '')
+        + (p.layout !== 'logo_only' ? this.textField('text', __('Brand name text', 'easy-email-builder-lite'), p.text, true) : '');
+      case 'brandlogo': return this.imageFieldHtml('src', __('Logo image', 'easy-email-builder-lite'), p.src) + this.textField('link', __('Link URL (optional)', 'easy-email-builder-lite'), p.link);
+      case 'heading': return this.textareaField('text', __('Text', 'easy-email-builder-lite'), p.text, true);
+      case 'text': return this.textareaField('text', __('Text', 'easy-email-builder-lite'), p.text, true) + `<p class="note">${esc(__('Tip: put **double asterisks** around words to make them bold.', 'easy-email-builder-lite'))}</p>`;
+      case 'image': return this.imageFieldHtml('src', __('Image', 'easy-email-builder-lite'), p.src) + this.textField('alt', __('Alt text', 'easy-email-builder-lite'), p.alt) + this.textField('link', __('Link URL (optional)', 'easy-email-builder-lite'), p.link);
+      case 'button': return this.textField('text', __('Button text', 'easy-email-builder-lite'), p.text, true) + this.textField('link', __('Link URL', 'easy-email-builder-lite'), p.link);
+      case 'divider': return `<p class="note">${esc(__('No content fields for dividers — see Style tab.', 'easy-email-builder-lite'))}</p>`;
+      case 'spacer': return `<p class="note">${esc(__('No content fields for spacers — see Style tab.', 'easy-email-builder-lite'))}</p>`;
+      case 'html': return `<div class="field"><label>${esc(__('Raw HTML', 'easy-email-builder-lite'))}</label><textarea class="code" data-field="code">${u.escapeHtml(p.code)}</textarea></div><p class="note">${esc(__('Written directly into the exported email. You are responsible for keeping it email-client-safe.', 'easy-email-builder-lite'))}</p>`;
       case 'section': return this.sectionContentFields(b);
-      case 'group': return `<p class="note">Drag any block from the left panel directly onto this group in the canvas, or drag existing blocks in and out to reorder. Header, Footer, and other Group blocks can't go inside a group.</p>`;
-      case 'footer': return `<div class="field"><label>Logo and name</label><select data-field="layout">
-          ${[['none', 'None'], ['logo_only', 'Only logo'], ['text_only', 'Only brand name'], ['logo_text', 'Logo with brand name']].map(([v, l]) => `<option value="${v}" ${(p.layout || 'none') === v ? 'selected' : ''}>${l}</option>`).join('')}
+      case 'group': return `<p class="note">${esc(__('Drag any block from the left panel directly onto this group in the canvas, or drag existing blocks in and out to reorder. Header, Footer, and other Group blocks can\'t go inside a group.', 'easy-email-builder-lite'))}</p>`;
+      case 'footer': return `<div class="field"><label>${esc(__('Logo and name', 'easy-email-builder-lite'))}</label><select data-field="layout">
+          ${[['none', __('None', 'easy-email-builder-lite')], ['logo_only', __('Only logo', 'easy-email-builder-lite')], ['text_only', __('Only brand name', 'easy-email-builder-lite')], ['logo_text', __('Logo with brand name', 'easy-email-builder-lite')]].map(([v, l]) => `<option value="${v}" ${(p.layout || 'none') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}
         </select></div>`
-        + (['logo_only', 'logo_text'].includes(p.layout) ? this.imageFieldHtml('logo', 'Logo', p.logo || '') : '')
-        + (['text_only', 'logo_text'].includes(p.layout) ? this.textField('brandName', 'Brand name text', p.brandName || '', true) : '')
-        + this.textareaField('text', 'Footer text', p.text, true) + this.textField('unsub', 'Unsubscribe label', p.unsub) + this.textField('unsubUrl', 'Unsubscribe link URL', p.unsubUrl, true);
-      case 'rating': return this.rangeField('max', 'Total stars', p.max, 1, 10) + this.rangeField('value', 'Stars filled', Math.min(p.value || 0, p.max || 5), 0, p.max || 5) + this.textField('label', 'Label text', p.label, true);
+        + (['logo_only', 'logo_text'].includes(p.layout) ? this.imageFieldHtml('logo', __('Logo', 'easy-email-builder-lite'), p.logo || '') : '')
+        + (['text_only', 'logo_text'].includes(p.layout) ? this.textField('brandName', __('Brand name text', 'easy-email-builder-lite'), p.brandName || '', true) : '')
+        + this.textareaField('text', __('Footer text', 'easy-email-builder-lite'), p.text, true) + this.textField('unsub', __('Unsubscribe label', 'easy-email-builder-lite'), p.unsub) + this.textField('unsubUrl', __('Unsubscribe link URL', 'easy-email-builder-lite'), p.unsubUrl, true);
+      case 'rating': return this.rangeField('max', __('Total stars', 'easy-email-builder-lite'), p.max, 1, 10) + this.rangeField('value', __('Stars filled', 'easy-email-builder-lite'), Math.min(p.value || 0, p.max || 5), 0, p.max || 5) + this.textField('label', __('Label text', 'easy-email-builder-lite'), p.label, true);
       case 'iconlist': {
         if (!Array.isArray(p.items) || !p.items.length) {
           const normalized = u.iconListItems(p);
-          p.items = normalized.length ? normalized : [{ id: u.uid('ic'), icon: '✅', text: 'List item', link: '' }];
+          p.items = normalized.length ? normalized : [{ id: u.uid('ic'), icon: '✅', text: __('List item', 'easy-email-builder-lite'), link: '' }];
           b.props.items = p.items;
         }
         return this.iconListFieldHtml(p.items);
@@ -991,10 +997,16 @@ export default class EBBuilder {
         if (!Array.isArray(p.images) || !p.images.length) p.images = [u.PLACEHOLDER_IMG];
         const galleryCols = [1,2,3,4].includes(parseInt(p.columns,10)) ? parseInt(p.columns,10) : 3;
         if (p.columns !== galleryCols) { p.columns = galleryCols; b.props.columns = galleryCols; }
-        const imgs = p.images.map((src,i)=>`<div style="border:1px solid var(--border,#E2E5EA);border-radius:8px;padding:8px;margin-bottom:8px;background:#fff;"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;"><img src="${u.escapeAttr(src||u.PLACEHOLDER_IMG)}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #eee;" ${u.onerr()}><div style="flex:1;min-width:0;"><input type="text" data-gallery-alt="${i}" value="${u.escapeAttr((p.alts || [])[i] || '')}" placeholder="Describe image ${i+1} (alt text)" aria-label="Alt text for image ${i+1}" maxlength="300" style="width:100%;"></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn" data-gallery-pick="${i}">Replace</button><button type="button" class="btn" data-gallery-remove="${i}">Remove</button></div></div>`).join('');
-        return `<div class="field"><label>Columns</label><select data-field="columns">${[1,2,3,4].map(n=>`<option value="${n}" ${galleryCols===n?'selected':''}>${n} column${n>1?'s':''}</option>`).join('')}</select></div><div class="field"><label>Images</label>${imgs || '<p class="note">No images yet.</p>'}<button type="button" class="btn" data-gallery-add style="margin-top:8px;">+ Add image</button></div>`;
+        const imgs = p.images.map((src,i)=>`<div style="border:1px solid var(--border,#E2E5EA);border-radius:8px;padding:8px;margin-bottom:8px;background:#fff;"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;"><img src="${u.escapeAttr(src||u.PLACEHOLDER_IMG)}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #eee;" ${u.onerr()}><div style="flex:1;min-width:0;"><input type="text" data-gallery-alt="${i}" value="${u.escapeAttr((p.alts || [])[i] || '')}" placeholder="${esc(sprintf(
+        /* translators: %d: image number. */
+        __('Describe image %d (alt text)', 'easy-email-builder-lite'), i + 1))}" aria-label="${esc(sprintf(
+        /* translators: %d: image number. */
+        __('Alt text for image %d', 'easy-email-builder-lite'), i + 1))}" maxlength="300" style="width:100%;"></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn" data-gallery-pick="${i}">${esc(__('Replace', 'easy-email-builder-lite'))}</button><button type="button" class="btn" data-gallery-remove="${i}">${esc(__('Remove', 'easy-email-builder-lite'))}</button></div></div>`).join('');
+        return `<div class="field"><label>${esc(__('Columns', 'easy-email-builder-lite'))}</label><select data-field="columns">${[1,2,3,4].map(n=>`<option value="${n}" ${galleryCols===n?'selected':''}>${esc(sprintf(
+        /* translators: %d: number of columns. */
+        _n('%d column', '%d columns', n, 'easy-email-builder-lite'), n))}</option>`).join('')}</select></div><div class="field"><label>${esc(__('Images', 'easy-email-builder-lite'))}</label>${imgs || `<p class="note">${esc(__('No images yet.', 'easy-email-builder-lite'))}</p>`}<button type="button" class="btn" data-gallery-add style="margin-top:8px;">${esc(__('+ Add image', 'easy-email-builder-lite'))}</button></div>`;
       }
-      case 'progress': return this.textField('label', 'Label', p.label, true) + this.rangeField('percent', 'Percent', p.percent, 0, 100);
+      case 'progress': return this.textField('label', __('Label', 'easy-email-builder-lite'), p.label, true) + this.rangeField('percent', __('Percent', 'easy-email-builder-lite'), p.percent, 0, 100);
       default: return '';
     }
   }
@@ -1005,10 +1017,10 @@ export default class EBBuilder {
     const sp = u.getSpacing(b.type, this.effProps(b), nested);
 
     const sides = [
-      ['top', 'Top'],
-      ['right', 'Right'],
-      ['bottom', 'Bottom'],
-      ['left', 'Left']
+      ['top', __('Top', 'easy-email-builder-lite')],
+      ['right', __('Right', 'easy-email-builder-lite')],
+      ['bottom', __('Bottom', 'easy-email-builder-lite')],
+      ['left', __('Left', 'easy-email-builder-lite')]
     ];
 
     const group = (kind, title) => `
@@ -1023,7 +1035,7 @@ export default class EBBuilder {
           ${sides.map(([key, label]) => `
             <div class="field" style="min-width:0;margin:0;">
               <label style="display:block;font-size:11px;margin-bottom:4px;">
-                ${label}
+                ${esc(label)}
               </label>
 
               <input
@@ -1045,17 +1057,17 @@ export default class EBBuilder {
 
     return `
       <div class="divider-line"></div>
-      <p class="panel-title">Spacing</p>
-      ${group('padding', 'Padding')}
-      ${group('margin', 'Margin')}
+      <p class="panel-title">${esc(__('Spacing', 'easy-email-builder-lite'))}</p>
+      ${group('padding', __('Padding', 'easy-email-builder-lite'))}
+      ${group('margin', __('Margin', 'easy-email-builder-lite'))}
     `;
   }
   sectionContentFields(b) {
-    return `<div class="field"><label>Columns</label>
+    return `<div class="field"><label>${esc(__('Columns', 'easy-email-builder-lite'))}</label>
       <div class="align-group" data-role="colcount">
         ${[1, 2, 3, 4].map(n => `<button data-val="${n}" class="${b.props.columns.length === n ? 'active' : ''}">${n}</button>`).join('')}
       </div></div>
-      <p class="note">Add blocks inside each column directly on the canvas using "+ Add block". Reorder nested blocks with the ↑ / ↓ buttons.</p>`;
+      <p class="note">${esc(__('Add blocks inside each column directly on the canvas using "+ Add block". Reorder nested blocks with the ↑ / ↓ buttons.', 'easy-email-builder-lite'))}</p>`;
   }
 
   styleFields(b) {
@@ -1063,83 +1075,85 @@ export default class EBBuilder {
     let html = this.deviceBar(b);
     switch (b.type) {
       case 'header':
-        html += this.colorField('bg', 'Background', p.bg) + this.gradientFields(p) + this.colorField('color', 'Text color', p.color) + this.rangeField('fontSize', 'Font size', p.fontSize, 12, 40) + this.alignField(p.align) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
-        if (p.layout !== 'text_only') html += this.rangeField('logoHeight', 'Logo height', p.logoHeight, 20, 80);
-        html += `<div class="divider-line"></div>` + this.bgImageFields(p) + this.colorField('overlay', 'Overlay color (rgba)', p.overlay);
+        html += this.colorField('bg', __('Background', 'easy-email-builder-lite'), p.bg) + this.gradientFields(p) + this.colorField('color', __('Text color', 'easy-email-builder-lite'), p.color) + this.rangeField('fontSize', __('Font size', 'easy-email-builder-lite'), p.fontSize, 12, 40) + this.alignField(p.align) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
+        if (p.layout !== 'text_only') html += this.rangeField('logoHeight', __('Logo height', 'easy-email-builder-lite'), p.logoHeight, 20, 80);
+        html += `<div class="divider-line"></div>` + this.bgImageFields(p) + this.colorField('overlay', __('Overlay color (rgba)', 'easy-email-builder-lite'), p.overlay);
         break;
       case 'brandlogo':
-        html += this.rangeField('width', 'Logo height (px)', p.width, 20, 120) + this.alignField(p.align) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
+        html += this.rangeField('width', __('Logo height (px)', 'easy-email-builder-lite'), p.width, 20, 120) + this.alignField(p.align) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
         break;
       case 'heading':
-        html += this.backgroundField(b, p) + this.colorField('color', 'Text color', p.color) + this.rangeField('fontSize', 'Font size', p.fontSize, 14, 48) + this.toggleField('bold', 'Bold', p.bold) + this.alignField(p.align) + this.rangeField('padY', 'Top padding', p.padY, 0, 60);
+        html += this.backgroundField(b, p) + this.colorField('color', __('Text color', 'easy-email-builder-lite'), p.color) + this.rangeField('fontSize', __('Font size', 'easy-email-builder-lite'), p.fontSize, 14, 48) + this.toggleField('bold', __('Bold', 'easy-email-builder-lite'), p.bold) + this.alignField(p.align) + this.rangeField('padY', __('Top padding', 'easy-email-builder-lite'), p.padY, 0, 60);
         html += `<div class="divider-line"></div>` + this.typographyFields(p);
         break;
       case 'text':
-        html += this.backgroundField(b, p) + this.colorField('color', 'Text color', p.color) + this.rangeField('fontSize', 'Font size', p.fontSize, 11, 28) + this.rangeField('lineHeight', 'Line height', p.lineHeight, 1.0, 2.2, 0.1) + this.alignField(p.align) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
+        html += this.backgroundField(b, p) + this.colorField('color', __('Text color', 'easy-email-builder-lite'), p.color) + this.rangeField('fontSize', __('Font size', 'easy-email-builder-lite'), p.fontSize, 11, 28) + this.rangeField('lineHeight', __('Line height', 'easy-email-builder-lite'), p.lineHeight, 1.0, 2.2, 0.1) + this.alignField(p.align) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
         html += `<div class="divider-line"></div>` + this.typographyFields(p);
         break;
       case 'image':
-        html += this.toggleField('fullBleed', 'Edge-to-edge (no side margins)', p.fullBleed) + this.rangeField('width', 'Image size (% of width)', p.width || 100, 10, 100) + this.alignField(p.align) + this.rangeField('radius', 'Corner radius', p.radius, 0, 40) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
+        html += this.toggleField('fullBleed', __('Edge-to-edge (no side margins)', 'easy-email-builder-lite'), p.fullBleed) + this.rangeField('width', __('Image size (% of width)', 'easy-email-builder-lite'), p.width || 100, 10, 100) + this.alignField(p.align) + this.rangeField('radius', __('Corner radius', 'easy-email-builder-lite'), p.radius, 0, 40) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
         break;
       case 'button':
-        html += this.colorField('bg', 'Background', p.bg) + this.colorField('color', 'Text color', p.color) + this.rangeField('fontSize', 'Font size', p.fontSize, 11, 22) + this.rangeField('radius', 'Corner radius (40 = pill)', p.radius, 0, 40) + this.alignField(p.align) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
-        html += `<div class="divider-line"></div><p class="panel-title">Advanced button style</p>`;
-        html += this.rangeField('borderWidth', 'Border width', p.borderWidth, 0, 6) + this.colorField('borderColor', 'Border color', p.borderColor);
-        html += this.toggleField('fullWidth', 'Full width', p.fullWidth) + this.toggleField('uppercase', 'Uppercase text', p.uppercase) + this.toggleField('shadow', 'Drop shadow', p.shadow);
+        html += this.colorField('bg', __('Background', 'easy-email-builder-lite'), p.bg) + this.colorField('color', __('Text color', 'easy-email-builder-lite'), p.color) + this.rangeField('fontSize', __('Font size', 'easy-email-builder-lite'), p.fontSize, 11, 22) + this.rangeField('radius', __('Corner radius (40 = pill)', 'easy-email-builder-lite'), p.radius, 0, 40) + this.alignField(p.align) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
+        html += `<div class="divider-line"></div><p class="panel-title">${esc(__('Advanced button style', 'easy-email-builder-lite'))}</p>`;
+        html += this.rangeField('borderWidth', __('Border width', 'easy-email-builder-lite'), p.borderWidth, 0, 6) + this.colorField('borderColor', __('Border color', 'easy-email-builder-lite'), p.borderColor);
+        html += this.toggleField('fullWidth', __('Full width', 'easy-email-builder-lite'), p.fullWidth) + this.toggleField('uppercase', __('Uppercase text', 'easy-email-builder-lite'), p.uppercase) + this.toggleField('shadow', __('Drop shadow', 'easy-email-builder-lite'), p.shadow);
         break;
       case 'divider':
-        html += this.backgroundField(b, p) + this.colorField('color', 'Line color', p.color) + this.rangeField('thickness', 'Thickness', p.thickness, 1, 8) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
+        html += this.backgroundField(b, p) + this.colorField('color', __('Line color', 'easy-email-builder-lite'), p.color) + this.rangeField('thickness', __('Thickness', 'easy-email-builder-lite'), p.thickness, 1, 8) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
         break;
       case 'spacer':
-        html += this.rangeField('height', 'Height', p.height, 4, 120);
+        html += this.rangeField('height', __('Height', 'easy-email-builder-lite'), p.height, 4, 120);
         break;
       case 'html':
-        html += `<p class="note">Style your HTML block using inline styles inside the code itself (Content tab).</p>`;
+        html += `<p class="note">${esc(__('Style your HTML block using inline styles inside the code itself (Content tab).', 'easy-email-builder-lite'))}</p>`;
         break;
       case 'section':
-        html += this.colorField('bg', 'Background color', p.bg === 'transparent' ? '#FFFFFF' : p.bg)
-          + `<div class="switch-row"><label>Transparent background</label><button class="switch ${p.bg === 'transparent' ? 'on' : ''}" data-togglebg="section"></button></div>`
+        html += this.colorField('bg', __('Background color', 'easy-email-builder-lite'), p.bg === 'transparent' ? '#FFFFFF' : p.bg)
+          + `<div class="switch-row"><label>${esc(__('Transparent background', 'easy-email-builder-lite'))}</label><button class="switch ${p.bg === 'transparent' ? 'on' : ''}" data-togglebg="section"></button></div>`
           + this.gradientFields(p)
           + `<div class="divider-line"></div>` + this.bgImageFields(p)
-          + `<div class="field"><label>Vertical alignment of columns</label><select data-field="valign">${['top', 'middle', 'bottom'].map(v => `<option value="${v}" ${(p.valign || 'top') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`
-          + this.toggleField('stackOnMobile', 'Stack columns on mobile', p.stackOnMobile)
-          + this.rangeField('padY', 'Top padding', p.padY, 0, 60) + this.rangeField('padX', 'Side padding', p.padX != null ? p.padX : 24, 0, 60) + this.rangeField('marginY', 'Outer margin', p.marginY || 0, 0, 60)
-          + `<div class="field"><label>Column widths (%)</label>`
-          + p.columns.map((c, i) => `<div class="range-row" style="margin-bottom:6px;"><span class="val" style="width:70px;text-align:left;">Col ${i + 1}</span><input type="range" data-colwidth="${i}" min="10" max="90" value="${c.width}"><span class="val">${c.width}%</span></div>`).join('')
+          + `<div class="field"><label>${esc(__('Vertical alignment of columns', 'easy-email-builder-lite'))}</label><select data-field="valign">${['top', 'middle', 'bottom'].map(v => `<option value="${v}" ${(p.valign || 'top') === v ? 'selected' : ''}>${esc(VALIGN_LABELS[v])}</option>`).join('')}</select></div>`
+          + this.toggleField('stackOnMobile', __('Stack columns on mobile', 'easy-email-builder-lite'), p.stackOnMobile)
+          + this.rangeField('padY', __('Top padding', 'easy-email-builder-lite'), p.padY, 0, 60) + this.rangeField('padX', __('Side padding', 'easy-email-builder-lite'), p.padX != null ? p.padX : 24, 0, 60) + this.rangeField('marginY', __('Outer margin', 'easy-email-builder-lite'), p.marginY || 0, 0, 60)
+          + `<div class="field"><label>${esc(__('Column widths (%)', 'easy-email-builder-lite'))}</label>`
+          + p.columns.map((c, i) => `<div class="range-row" style="margin-bottom:6px;"><span class="val" style="width:70px;text-align:left;">${esc(sprintf(
+        /* translators: %d: column number. */
+        __('Col %d', 'easy-email-builder-lite'), i + 1))}</span><input type="range" data-colwidth="${i}" min="10" max="90" value="${c.width}"><span class="val">${c.width}%</span></div>`).join('')
           + `</div>`;
         break;
       case 'group':
-        html += `<div class="field"><label>Width</label><div class="align-group" data-role="widthmode">
-            <button data-val="container" class="${p.widthMode !== 'full' ? 'active' : ''}">Container</button>
-            <button data-val="full" class="${p.widthMode === 'full' ? 'active' : ''}">Full width</button>
+        html += `<div class="field"><label>${esc(__('Width', 'easy-email-builder-lite'))}</label><div class="align-group" data-role="widthmode">
+            <button data-val="container" class="${p.widthMode !== 'full' ? 'active' : ''}">${esc(__('Container', 'easy-email-builder-lite'))}</button>
+            <button data-val="full" class="${p.widthMode === 'full' ? 'active' : ''}">${esc(__('Full width', 'easy-email-builder-lite'))}</button>
           </div></div>`
-          + this.colorField('bg', 'Background color', p.bg === 'transparent' ? '#FFFFFF' : p.bg)
-          + `<div class="switch-row"><label>Transparent background</label><button class="switch ${p.bg === 'transparent' ? 'on' : ''}" data-togglebg="group"></button></div>`
+          + this.colorField('bg', __('Background color', 'easy-email-builder-lite'), p.bg === 'transparent' ? '#FFFFFF' : p.bg)
+          + `<div class="switch-row"><label>${esc(__('Transparent background', 'easy-email-builder-lite'))}</label><button class="switch ${p.bg === 'transparent' ? 'on' : ''}" data-togglebg="group"></button></div>`
           + this.gradientFields(p)
           + `<div class="divider-line"></div>` + this.bgImageFields(p)
-          + (p.widthMode === 'full' ? '' : this.rangeField('radius', 'Corner radius', p.radius || 0, 0, 60) + `<div class="field"><label>Rounded corners</label><select data-field="roundCorners">${[['all', 'All corners'], ['top', 'Top only'], ['bottom', 'Bottom only']].map(([v, l]) => `<option value="${v}" ${(p.roundCorners || 'all') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`)
-          + this.rangeField('padY', 'Inner padding (top/bottom)', p.padY, 0, 60) + this.rangeField('padX', 'Inner padding (left/right)', p.padX, 0, 60) + this.rangeField('marginY', 'Outer margin', p.marginY, 0, 60)
-          + `<p class="note">Container keeps the block inset from the email's edges like other blocks. Full width stretches it edge-to-edge — useful for banner-style backgrounds.</p>`;
+          + (p.widthMode === 'full' ? '' : this.rangeField('radius', __('Corner radius', 'easy-email-builder-lite'), p.radius || 0, 0, 60) + `<div class="field"><label>${esc(__('Rounded corners', 'easy-email-builder-lite'))}</label><select data-field="roundCorners">${[['all', __('All corners', 'easy-email-builder-lite')], ['top', __('Top only', 'easy-email-builder-lite')], ['bottom', __('Bottom only', 'easy-email-builder-lite')]].map(([v, l]) => `<option value="${v}" ${(p.roundCorners || 'all') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`)
+          + this.rangeField('padY', __('Inner padding (top/bottom)', 'easy-email-builder-lite'), p.padY, 0, 60) + this.rangeField('padX', __('Inner padding (left/right)', 'easy-email-builder-lite'), p.padX, 0, 60) + this.rangeField('marginY', __('Outer margin', 'easy-email-builder-lite'), p.marginY, 0, 60)
+          + `<p class="note">${esc(__('Container keeps the block inset from the email\'s edges like other blocks. Full width stretches it edge-to-edge — useful for banner-style backgrounds.', 'easy-email-builder-lite'))}</p>`;
         break;
       case 'footer':
-        if (['logo_only', 'logo_text'].includes(p.layout)) html += this.rangeField('logoHeight', 'Logo height', p.logoHeight || 32, 20, 80);
-        html += this.colorField('bg', 'Background', p.bg) + this.colorField('color', 'Text color', p.color) + this.rangeField('fontSize', 'Font size', p.fontSize, 10, 18) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60)
+        if (['logo_only', 'logo_text'].includes(p.layout)) html += this.rangeField('logoHeight', __('Logo height', 'easy-email-builder-lite'), p.logoHeight || 32, 20, 80);
+        html += this.colorField('bg', __('Background', 'easy-email-builder-lite'), p.bg) + this.colorField('color', __('Text color', 'easy-email-builder-lite'), p.color) + this.rangeField('fontSize', __('Font size', 'easy-email-builder-lite'), p.fontSize, 10, 18) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60)
           + `<div class="divider-line"></div>` + this.bgImageFields(p);
         break;
       case 'woo':
         html += this.wooPanel.styleFields(b);
         break;
       case 'rating':
-        html += this.backgroundField(b, p) + this.colorField('color', 'Star color', p.color) + this.rangeField('fontSize', 'Star size', p.fontSize, 14, 40) + this.alignField(p.align) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
+        html += this.backgroundField(b, p) + this.colorField('color', __('Star color', 'easy-email-builder-lite'), p.color) + this.rangeField('fontSize', __('Star size', 'easy-email-builder-lite'), p.fontSize, 14, 40) + this.alignField(p.align) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
         break;
       case 'iconlist':
-        html += this.backgroundField(b, p) + this.colorField('color', 'Text color', p.color) + this.rangeField('fontSize', 'Font size', p.fontSize, 11, 22) + this.fontWeightField(p) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
+        html += this.backgroundField(b, p) + this.colorField('color', __('Text color', 'easy-email-builder-lite'), p.color) + this.rangeField('fontSize', __('Font size', 'easy-email-builder-lite'), p.fontSize, 11, 22) + this.fontWeightField(p) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
         break;
       case 'gallery':
-        html += this.backgroundField(b, p) + this.rangeField('radius', 'Corner radius', p.radius, 0, 30) + this.rangeField('gap', 'Gap', p.gap == null ? 8 : p.gap, 0, 30) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
+        html += this.backgroundField(b, p) + this.rangeField('radius', __('Corner radius', 'easy-email-builder-lite'), p.radius, 0, 30) + this.rangeField('gap', __('Gap', 'easy-email-builder-lite'), p.gap == null ? 8 : p.gap, 0, 30) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
         break;
       case 'progress':
-        html += this.backgroundField(b, p) + this.colorField('color', 'Bar color', p.color) + this.colorField('track', 'Track color', p.track) + this.rangeField('padY', 'Vertical padding', p.padY, 0, 60);
+        html += this.backgroundField(b, p) + this.colorField('color', __('Bar color', 'easy-email-builder-lite'), p.color) + this.colorField('track', __('Track color', 'easy-email-builder-lite'), p.track) + this.rangeField('padY', __('Vertical padding', 'easy-email-builder-lite'), p.padY, 0, 60);
         break;
     }
     html = html.replace(/<div class="field"><label>[^<]*<\/label><div class="range-row"><input type="range" data-field="(?:padY|padX|marginY)"[^>]*><span class="val" data-role="rangeval">[^<]*<\/span><\/div><\/div>/g, '');
@@ -1148,66 +1162,64 @@ export default class EBBuilder {
   }
 
   fontWeightField(p) {
-    return `<div class="field"><label>Font weight</label><select data-field="fontWeight">${[[0, 'Auto'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold']].map(([v, l]) => `<option value="${v}" ${parseInt(p.fontWeight, 10) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+    return `<div class="field"><label>${esc(__('Font weight', 'easy-email-builder-lite'))}</label><select data-field="fontWeight">${[[0, __('Auto', 'easy-email-builder-lite')], [300, __('Light', 'easy-email-builder-lite')], [400, __('Regular', 'easy-email-builder-lite')], [500, __('Medium', 'easy-email-builder-lite')], [600, __('Semibold', 'easy-email-builder-lite')], [700, __('Bold', 'easy-email-builder-lite')], [800, __('Extra bold', 'easy-email-builder-lite')]].map(([v, l]) => `<option value="${v}" ${parseInt(p.fontWeight, 10) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
   }
 
-  backgroundField(b, p, label = 'Background color') {
+  backgroundField(b, p, label = __('Background color', 'easy-email-builder-lite')) {
     return this.colorField('bg', label, p.bg === 'transparent' ? '#FFFFFF' : p.bg)
-      + `<div class="switch-row"><label>Transparent background</label><button class="switch ${p.bg === 'transparent' ? 'on' : ''}" data-togglebg="${b.type}"></button></div>`;
+      + `<div class="switch-row"><label>${esc(__('Transparent background', 'easy-email-builder-lite'))}</label><button class="switch ${p.bg === 'transparent' ? 'on' : ''}" data-togglebg="${b.type}"></button></div>`;
   }
 
   typographyFields(p) {
-    return `<div class="field"><label>Font family</label>
+    return `<div class="field"><label>${esc(__('Font family', 'easy-email-builder-lite'))}</label>
       <select data-field="fontFamily">
-        <option value="inherit" ${p.fontFamily === 'inherit' ? 'selected' : ''}>Theme default</option>
-        <option value="Arial, Helvetica, sans-serif" ${p.fontFamily === 'Arial, Helvetica, sans-serif' ? 'selected' : ''}>Arial / Helvetica</option>
-        <option value="Georgia, 'Times New Roman', serif" ${p.fontFamily === "Georgia, 'Times New Roman', serif" ? 'selected' : ''}>Georgia / Times</option>
-        <option value="'Trebuchet MS', Tahoma, sans-serif" ${p.fontFamily === "'Trebuchet MS', Tahoma, sans-serif" ? 'selected' : ''}>Trebuchet MS</option>
-        <option value="Verdana, Geneva, sans-serif" ${p.fontFamily === 'Verdana, Geneva, sans-serif' ? 'selected' : ''}>Verdana</option>
+        <option value="inherit" ${p.fontFamily === 'inherit' ? 'selected' : ''}>${esc(__('Theme default', 'easy-email-builder-lite'))}</option>
+        <option value="Arial, Helvetica, sans-serif" ${p.fontFamily === 'Arial, Helvetica, sans-serif' ? 'selected' : ''}>${esc(__('Arial / Helvetica', 'easy-email-builder-lite'))}</option>
+        <option value="Georgia, 'Times New Roman', serif" ${p.fontFamily === "Georgia, 'Times New Roman', serif" ? 'selected' : ''}>${esc(__('Georgia / Times', 'easy-email-builder-lite'))}</option>
+        <option value="'Trebuchet MS', Tahoma, sans-serif" ${p.fontFamily === "'Trebuchet MS', Tahoma, sans-serif" ? 'selected' : ''}>${esc(__('Trebuchet MS', 'easy-email-builder-lite'))}</option>
+        <option value="Verdana, Geneva, sans-serif" ${p.fontFamily === 'Verdana, Geneva, sans-serif' ? 'selected' : ''}>${esc(__('Verdana', 'easy-email-builder-lite'))}</option>
       </select></div>
       ${this.fontWeightField(p)}
-      ${this.rangeField('letterSpacing', 'Letter spacing (px)', p.letterSpacing, -3, 6, 0.5)}
-      <div class="field"><label>Text transform</label><select data-field="textTransform">
-        ${['none', 'uppercase', 'capitalize'].map(v => `<option value="${v}" ${p.textTransform === v ? 'selected' : ''}>${v}</option>`).join('')}
+      ${this.rangeField('letterSpacing', __('Letter spacing (px)', 'easy-email-builder-lite'), p.letterSpacing, -3, 6, 0.5)}
+      <div class="field"><label>${esc(__('Text transform', 'easy-email-builder-lite'))}</label><select data-field="textTransform">
+        ${['none', 'uppercase', 'capitalize'].map(v => `<option value="${v}" ${p.textTransform === v ? 'selected' : ''}>${esc(TRANSFORM_LABELS[v])}</option>`).join('')}
       </select></div>`;
   }
 
   advancedFields() {
     const u = this.utils;
-    const customClassSection = `<div class="field"><label>Custom CSS class <span class="pro-badge">${u.icon('lock', 'width="8" height="8"')}PRO</span></label><input type="text" value="" placeholder="Pro feature" disabled><p class="note">Custom CSS classes are a Pro feature.</p></div>`;
-    const responsiveSection = `
+    return `<div class="field"><label>${esc(__('Custom CSS class', 'easy-email-builder-lite'))} <span class="pro-badge">${u.icon('lock', 'width="8" height="8"')}PRO</span></label><input type="text" value="" placeholder="${esc(__('Pro feature', 'easy-email-builder-lite'))}" disabled><p class="note">${esc(__('Custom CSS classes are a Pro feature.', 'easy-email-builder-lite'))}</p></div>
       <div class="divider-line"></div>
-      <p class="panel-title">Responsive controls ${u.icon('lock', 'width="10" height="10" style="vertical-align:-1px;margin-left:2px;"')}</p>
-      <p class="note">Hiding a block on desktop or mobile is a Pro feature.</p>`;
-    return `${customClassSection}${responsiveSection}`;
+      <p class="panel-title">${esc(__('Responsive controls', 'easy-email-builder-lite'))} ${u.icon('lock', 'width="10" height="10" style="vertical-align:-1px;margin-left:2px;"')}</p>
+      <p class="note">${esc(__('Hiding a block on desktop or mobile is a Pro feature.', 'easy-email-builder-lite'))}</p>`;
   }
 
   gradientFields(p) {
     const u = this.utils;
     const g = p.gradient || { enabled: false, from: '#111827', to: '#000000', angle: 180 };
-    const colorRow = (key, label) => `<div class="field"><label>${label}</label><div class="color-swatch-row"><input type="color" data-grad="${key}" value="${u.toHex(g[key])}"><input type="text" data-grad="${key}" data-gradtext value="${u.escapeAttr(g[key])}"></div></div>`;
-    return `<div class="switch-row"><label>Gradient background</label><button class="switch ${g.enabled ? 'on' : ''}" data-grad-toggle></button></div>`
-      + (g.enabled ? colorRow('from', 'Gradient start') + colorRow('to', 'Gradient end')
-        + `<div class="field"><label>Angle</label><div class="range-row"><input type="range" data-grad="angle" min="0" max="360" step="5" value="${g.angle == null ? 180 : g.angle}"><span class="val" data-role="gradval">${g.angle == null ? 180 : g.angle}°</span></div></div>
-           <p class="note">Email apps that can't draw gradients fall back to the start colour.</p>` : '');
+    const colorRow = (key, label) => `<div class="field"><label>${esc(label)}</label><div class="color-swatch-row"><input type="color" data-grad="${key}" value="${u.toHex(g[key])}"><input type="text" data-grad="${key}" data-gradtext value="${u.escapeAttr(g[key])}"></div></div>`;
+    return `<div class="switch-row"><label>${esc(__('Gradient background', 'easy-email-builder-lite'))}</label><button class="switch ${g.enabled ? 'on' : ''}" data-grad-toggle></button></div>`
+      + (g.enabled ? colorRow('from', __('Gradient start', 'easy-email-builder-lite')) + colorRow('to', __('Gradient end', 'easy-email-builder-lite'))
+        + `<div class="field"><label>${esc(__('Angle', 'easy-email-builder-lite'))}</label><div class="range-row"><input type="range" data-grad="angle" min="0" max="360" step="5" value="${g.angle == null ? 180 : g.angle}"><span class="val" data-role="gradval">${g.angle == null ? 180 : g.angle}°</span></div></div>
+           <p class="note">${esc(__('Email apps that can\'t draw gradients fall back to the start colour.', 'easy-email-builder-lite'))}</p>` : '');
   }
 
   fieldHead(label, field) {
     const u = this.utils;
-    return `<div class="field-head"><label>${label}</label>${u.MERGE_TAGS.length ? u.mergeTagSelect(field) : ''}</div>`;
+    return `<div class="field-head"><label>${esc(label)}</label>${u.MERGE_TAGS.length ? u.mergeTagSelect(field) : ''}</div>`;
   }
 
   imageFieldHtml(field, label, value) {
     const u = this.utils;
     const has = !!(value && String(value).trim());
-    return `<div class="field"><label>${label}</label>
+    return `<div class="field"><label>${esc(label)}</label>
       <div style="display:flex;gap:6px;">
         <input type="text" data-field="${field}" value="${u.escapeAttr(value)}" placeholder="https://example.com/image.jpg" style="flex:1;">
-        <button type="button" class="btn" data-media-for="${field}" style="flex:none;">Choose Image</button>
+        <button type="button" class="btn" data-media-for="${field}" style="flex:none;">${esc(__('Choose Image', 'easy-email-builder-lite'))}</button>
       </div>
       <img class="img-preview" data-preview-for="${field}" src="${u.escapeAttr(value)}" ${u.onerr()} style="max-width:100%;max-height:100px;border-radius:6px;margin-top:8px;border:1px solid var(--border);display:${has ? 'block' : 'none'};">
-      <span class="img-preview-empty" data-preview-empty-for="${field}" style="display:${has ? 'none' : 'block'};margin-top:8px;font-size:11.5px;color:var(--ink-muted);">Please select an image</span>
-      <p class="note">Opens the WordPress Media Library — the picked image's real hosted URL is used directly, or paste any URL by hand.</p>
+      <span class="img-preview-empty" data-preview-empty-for="${field}" style="display:${has ? 'none' : 'block'};margin-top:8px;font-size:11.5px;color:var(--ink-muted);">${esc(__('Please select an image', 'easy-email-builder-lite'))}</span>
+      <p class="note">${esc(__('Opens the WordPress Media Library — the picked image\'s real hosted URL is used directly, or paste any URL by hand.', 'easy-email-builder-lite'))}</p>
     </div>`;
   }
 
@@ -1221,19 +1233,21 @@ export default class EBBuilder {
 
   textField(field, label, value, withTags) {
     const u = this.utils;
-    return `<div class="field">${withTags ? this.fieldHead(label, field) : `<label>${label}</label>`}<input type="text" data-field="${field}" value="${u.escapeAttr(value)}"></div>`;
+    return `<div class="field">${withTags ? this.fieldHead(label, field) : `<label>${esc(label)}</label>`}<input type="text" data-field="${field}" value="${u.escapeAttr(value)}"></div>`;
   }
 
   textareaField(field, label, value, withTags) {
     const u = this.utils;
-    return `<div class="field">${withTags ? this.fieldHead(label, field) : `<label>${label}</label>`}<textarea data-field="${field}">${u.escapeHtml(value)}</textarea></div>`;
+    return `<div class="field">${withTags ? this.fieldHead(label, field) : `<label>${esc(label)}</label>`}<textarea data-field="${field}">${u.escapeHtml(value)}</textarea></div>`;
   }
 
   // blank: colour used when the field is empty (shown in the swatch and as the placeholder).
   colorField(field, label, value, blank) {
     const u = this.utils;
-    const extra = blank ? ` data-blank="${u.escapeAttr(blank)}" placeholder="${u.escapeAttr(blank)} (brand)"` : '';
-    return `<div class="field"><label>${label}</label><div class="color-swatch-row"><input type="color" data-field="${field}" data-kind="color" value="${u.toHex(value || blank)}"><input type="text" data-field="${field}" data-kind="colortext" value="${u.escapeAttr(value)}"${extra}></div></div>`;
+    const extra = blank ? ` data-blank="${u.escapeAttr(blank)}" placeholder="${esc(sprintf(
+        /* translators: %s: colour code. */
+        __('%s (brand)', 'easy-email-builder-lite'), blank))}"` : '';
+    return `<div class="field"><label>${esc(label)}</label><div class="color-swatch-row"><input type="color" data-field="${field}" data-kind="color" value="${u.toHex(value || blank)}"><input type="text" data-field="${field}" data-kind="colortext" value="${u.escapeAttr(value)}"${extra}></div></div>`;
   }
 
   // Checks an address when the user leaves the field. "example.com" gets https:// added; anything else
@@ -1259,8 +1273,8 @@ export default class EBBuilder {
     note.className = 'note link-error';
     note.setAttribute('role', 'alert');
     note.textContent = image
-      ? 'This is not a valid image address, so it was not saved. Use a full address starting with https://.'
-      : 'This is not a valid link, so it was not saved. Use a full address starting with https://, mailto: or tel:, or a merge tag.';
+      ? __('This is not a valid image address, so it was not saved. Use a full address starting with https://.', 'easy-email-builder-lite')
+      : __('This is not a valid link, so it was not saved. Use a full address starting with https://, mailto: or tel:, or a merge tag.', 'easy-email-builder-lite');
     input.setAttribute('aria-invalid', 'true');
     field.appendChild(note);
     return { ok: false, value: '' };
@@ -1268,22 +1282,22 @@ export default class EBBuilder {
 
   rangeField(field, label, value, min, max, step) {
     step = step || 1;
-    return `<div class="field"><label>${label}</label><div class="range-row"><input type="range" data-field="${field}" min="${min}" max="${max}" step="${step}" value="${value}"><span class="val" data-role="rangeval">${value}</span></div></div>`;
+    return `<div class="field"><label>${esc(label)}</label><div class="range-row"><input type="range" data-field="${field}" min="${min}" max="${max}" step="${step}" value="${value}"><span class="val" data-role="rangeval">${value}</span></div></div>`;
   }
 
   toggleField(field, label, value) {
-    return `<div class="switch-row"><label>${label}</label><button class="switch ${value ? 'on' : ''}" data-togglefield="${field}"></button></div>`;
+    return `<div class="switch-row"><label>${esc(label)}</label><button class="switch ${value ? 'on' : ''}" data-togglefield="${field}"></button></div>`;
   }
 
   alignField(current) {
     const u = this.utils;
-    return `<div class="field"><label>Alignment</label><div class="align-group" data-role="align">
+    return `<div class="field"><label>${esc(__('Alignment', 'easy-email-builder-lite'))}</label><div class="align-group" data-role="align">
       ${['left', 'center', 'right'].map(a => `<button data-val="${a}" class="${current === a ? 'active' : ''}">${u.icon(a)}</button>`).join('')}
     </div></div>`;
   }
 
   bgImageFields(p) {
-    return this.imageFieldHtml('bgImage', 'Background image', p.bgImage) + this.focalField(p);
+    return this.imageFieldHtml('bgImage', __('Background image', 'easy-email-builder-lite'), p.bgImage) + this.focalField(p);
   }
 
   focalField(p) {
@@ -1292,9 +1306,9 @@ export default class EBBuilder {
     const img = u.safeUrl(p.bgImage, { allowMergeTag: true });
     const inner = img
       ? `<img class="eb-focal__img" data-focal-img src="${u.escapeAttr(img)}" alt="" draggable="false">`
-      : '<span class="eb-focal__empty">Choose a background image above</span>';
+      : `<span class="eb-focal__empty">${esc(__('Choose a background image above', 'easy-email-builder-lite'))}</span>`;
     return `<div class="field eb-focal" style="${img ? '' : 'display:none;'}">
-      <label>Background position</label>
+      <label>${esc(__('Background position', 'easy-email-builder-lite'))}</label>
       <div class="eb-focal__stage">
         <div class="eb-focal__frame" data-focal-picker>
           ${inner}
@@ -1302,10 +1316,10 @@ export default class EBBuilder {
         </div>
       </div>
       <div class="eb-focal__readout">
-        <label class="eb-focal__num">Left<input type="number" data-focal-axis="x" min="0" max="100" value="${pos.x}">%</label>
-        <label class="eb-focal__num">Top<input type="number" data-focal-axis="y" min="0" max="100" value="${pos.y}">%</label>
+        <label class="eb-focal__num">${esc(__('Left', 'easy-email-builder-lite'))}<input type="number" data-focal-axis="x" min="0" max="100" value="${pos.x}">%</label>
+        <label class="eb-focal__num">${esc(__('Top', 'easy-email-builder-lite'))}<input type="number" data-focal-axis="y" min="0" max="100" value="${pos.y}">%</label>
       </div>
-      <p class="note">Drag the dot to choose which part of the image stays in view.</p>
+      <p class="note">${esc(__('Drag the dot to choose which part of the image stays in view.', 'easy-email-builder-lite'))}</p>
     </div>`;
   }
 
@@ -1319,7 +1333,7 @@ export default class EBBuilder {
     const existing = frame.querySelector('[data-focal-img]');
     if (!safe) {
       if (existing) existing.remove();
-      if (!frame.querySelector('.eb-focal__empty')) frame.insertAdjacentHTML('afterbegin', '<span class="eb-focal__empty">Choose a background image above</span>');
+      if (!frame.querySelector('.eb-focal__empty')) frame.insertAdjacentHTML('afterbegin', `<span class="eb-focal__empty">${esc(__('Choose a background image above', 'easy-email-builder-lite'))}</span>`);
       return;
     }
     const empty = frame.querySelector('.eb-focal__empty');
@@ -1338,49 +1352,53 @@ export default class EBBuilder {
       if (!it.id) it.id = u.uid('ic');
       const cur = (it.icon || '').trim();
       const isOpen = openId ? (it.id === openId) : (i === 0);
-      const title = (it.text && it.text.trim()) || `Item ${i + 1}`;
+      const title = (it.text && it.text.trim()) || sprintf(
+        /* translators: %d: item number. */
+        __('Item %d', 'easy-email-builder-lite'), i + 1);
       const iconName = cur.startsWith('lucide:') ? cur.slice(7) : '';
       return `
       <div class="icon-item-row icon-item-row--accordion ${isOpen ? 'is-open' : ''}" data-icon-idx="${i}" data-icon-id="${u.escapeAttr(it.id)}">
         <div class="social-item-head" data-icon-toggle>
-          <span class="social-item-drag" data-icon-drag draggable="true" title="Drag to reorder">⋮⋮</span>
+          <span class="social-item-drag" data-icon-drag draggable="true" title="${esc(__('Drag to reorder', 'easy-email-builder-lite'))}">⋮⋮</span>
           <span class="icon-item-preview" data-icon-preview>${u.iconListItemHtml(cur, 18)}</span>
           <span class="social-item-copy">
             <span class="social-item-title" data-icon-title>${u.escapeHtml(title)}</span>
-            <span class="social-item-url" data-icon-summary>${u.escapeHtml(it.link || 'No link')}</span>
+            <span class="social-item-url" data-icon-summary>${u.escapeHtml(it.link || __('No link', 'easy-email-builder-lite'))}</span>
           </span>
-          <button type="button" class="social-item-remove" data-icon-remove aria-label="Remove ${u.escapeAttr(title)}" title="Remove item">×</button>
+          <button type="button" class="social-item-remove" data-icon-remove aria-label="${esc(sprintf(
+        /* translators: %s: item name. */
+        __('Remove %s', 'easy-email-builder-lite'), title))}" title="${esc(__('Remove item', 'easy-email-builder-lite'))}">×</button>
           <span class="social-item-caret">${isOpen ? '▾' : '▸'}</span>
         </div>
         <div class="social-item-body" style="${isOpen ? '' : 'display:none;'}">
-          <div class="field" style="margin:0 0 8px;"><label>Icon</label>
+          <div class="field" style="margin:0 0 8px;"><label>${esc(__('Icon', 'easy-email-builder-lite'))}</label>
             <div style="display:flex;gap:8px;align-items:center;">
               <span data-icon-preview style="width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border,#E2E5EA);border-radius:8px;background:#F7F8F9;flex:0 0 34px;">${u.iconListItemHtml(cur, 18)}</span>
-              <button type="button" class="btn" data-icon-pick style="flex:1;">${iconName ? `Lucide: ${u.escapeHtml(iconName)}` : 'Choose icon'}</button>
-              ${cur ? '<button type="button" class="btn" data-icon-clear title="Remove icon">×</button>' : ''}
+              <button type="button" class="btn" data-icon-pick style="flex:1;">${iconName ? 'Lucide: ' + u.escapeHtml(iconName) : esc(__('Choose icon', 'easy-email-builder-lite'))}</button>
+              ${cur ? `<button type="button" class="btn" data-icon-clear title="${esc(__('Remove icon', 'easy-email-builder-lite'))}">×</button>` : ''}
             </div>
           </div>
-          <input type="text" data-icon-icon value="${u.escapeAttr(cur.startsWith('lucide:') ? '' : cur)}" placeholder="Or type custom emoji/symbol" style="width:100%;margin-bottom:8px;">
-          <div class="field" style="margin:0 0 8px;"><label>Label</label>
-            <input type="text" data-icon-text value="${u.escapeAttr(it.text || '')}" placeholder="e.g. Free shipping">
+          <input type="text" data-icon-icon value="${u.escapeAttr(cur.startsWith('lucide:') ? '' : cur)}" placeholder="${esc(__('Or type custom emoji/symbol', 'easy-email-builder-lite'))}" style="width:100%;margin-bottom:8px;">
+          <div class="field" style="margin:0 0 8px;"><label>${esc(__('Label', 'easy-email-builder-lite'))}</label>
+            <input type="text" data-icon-text value="${u.escapeAttr(it.text || '')}" placeholder="${esc(__('e.g. Free shipping', 'easy-email-builder-lite'))}">
           </div>
-          <div class="field" style="margin:0;"><label>Link URL (optional)</label>
+          <div class="field" style="margin:0;"><label>${esc(__('Link URL (optional)', 'easy-email-builder-lite'))}</label>
             <input type="text" data-icon-link value="${u.escapeAttr(it.link || '')}" placeholder="https://...">
           </div>
         </div>
       </div>`;
     }).join('');
-    return `<div class="field"><label>Items</label>
-      <div class="icon-items-list" data-role="icon-items">${rows || '<p class="note">No items yet — add one below.</p>'}</div>
-      <button type="button" class="btn" data-icon-add style="margin-top:8px;">+ Add item</button>
-      <p class="note">Drag to reorder. Click a row to edit icon, label, and link.</p>
+    return `<div class="field"><label>${esc(__('Items', 'easy-email-builder-lite'))}</label>
+      <div class="icon-items-list" data-role="icon-items">${rows || `<p class="note">${esc(__('No items yet — add one below.', 'easy-email-builder-lite'))}</p>`}</div>
+      <button type="button" class="btn" data-icon-add style="margin-top:8px;">${esc(__('+ Add item', 'easy-email-builder-lite'))}</button>
+      <p class="note">${esc(__('Drag to reorder. Click a row to edit icon, label, and link.', 'easy-email-builder-lite'))}</p>
     </div>`;
   }
 
   async openLucideIconPicker(onSelect) {
     const u = this.utils;
     const names = await u.loadLucideIconNames();
-    if (!names || !names.length) { this.showError('Could not load icons.'); return; }
+    if (!names || !names.length) { this.showError(__('Could not load icons.', 'easy-email-builder-lite')); return; }
     let filtered = names;
     let shown = 0;
     const page = 20;
@@ -1390,12 +1408,12 @@ export default class EBBuilder {
       <div class="eb-icon-modal__backdrop" data-close></div>
       <div class="eb-icon-modal__dialog" role="dialog" aria-modal="true">
         <div class="eb-icon-modal__head">
-          <div><strong>Choose icon</strong><div class="eb-icon-modal__sub">Lucide icons</div></div>
+          <div><strong>${esc(__('Choose icon', 'easy-email-builder-lite'))}</strong><div class="eb-icon-modal__sub">${esc(__('Lucide icons', 'easy-email-builder-lite'))}</div></div>
           <button type="button" class="btn" data-close>×</button>
         </div>
-        <div class="eb-icon-modal__search"><input type="text" data-icon-search placeholder="Search icons..." style="width:100%;"></div>
+        <div class="eb-icon-modal__search"><input type="text" data-icon-search placeholder="${esc(__('Search icons...', 'easy-email-builder-lite'))}" style="width:100%;"></div>
         <div class="eb-icon-modal__grid" data-icon-grid></div>
-        <div class="eb-icon-modal__loading" data-icon-loading style="display:none;">Loading…</div>
+        <div class="eb-icon-modal__loading" data-icon-loading style="display:none;">${esc(__('Loading…', 'easy-email-builder-lite'))}</div>
       </div>`;
     document.body.appendChild(modal);
     const grid = modal.querySelector('[data-icon-grid]');
@@ -1412,7 +1430,7 @@ export default class EBBuilder {
       if (!slice.length) { loading.style.display = 'none'; return; }
       loadingMore = true;
       loading.style.display = 'block';
-      loading.textContent = 'Loading…';
+      loading.textContent = __('Loading…', 'easy-email-builder-lite');
       const map = await u.loadLucideIconSvgMap(slice);
       const frag = document.createDocumentFragment();
       slice.forEach(name => {
@@ -1426,7 +1444,7 @@ export default class EBBuilder {
       shown += slice.length;
       loadingMore = false;
       loading.style.display = shown < filtered.length ? 'block' : 'none';
-      loading.textContent = shown < filtered.length ? 'Scroll for more…' : '';
+      loading.textContent = shown < filtered.length ? __('Scroll for more…', 'easy-email-builder-lite') : '';
       if (shown < filtered.length && grid.scrollHeight <= grid.clientHeight + 40) renderMore();
     };
 
@@ -1476,10 +1494,10 @@ export default class EBBuilder {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         const field = btn.dataset.mediaFor;
-        if (!window.wp || !window.wp.media) { this.showError('WordPress Media Library is not available on this page.'); return; }
+        if (!window.wp || !window.wp.media) { this.showError(__('WordPress Media Library is not available on this page.', 'easy-email-builder-lite')); return; }
         const frame = window.wp.media({
-          title: 'Select or upload an image',
-          button: { text: 'Use this image' },
+          title: __('Select or upload an image', 'easy-email-builder-lite'),
+          button: { text: __('Use this image', 'easy-email-builder-lite') },
           library: { type: 'image' },
           multiple: false
         });
@@ -1488,7 +1506,7 @@ export default class EBBuilder {
           const url = attachment.url;
           b.props[field] = url;
           // Bring the picture's own description along, unless one was written for this email.
-          if (field === 'src' && b.type === 'image' && attachment.alt && ['', 'Image'].includes(String(b.props.alt || '').trim())) {
+          if (field === 'src' && b.type === 'image' && attachment.alt && ['', __('Image', 'easy-email-builder-lite')].includes(String(b.props.alt || '').trim())) {
             b.props.alt = attachment.alt;
             const altInput = wrap.querySelector('input[data-field="alt"]');
             if (altInput) altInput.value = attachment.alt;
@@ -1499,7 +1517,7 @@ export default class EBBuilder {
           if (field === 'bgImage') this.updateFocalBg(wrap, url);
           this.renderCanvas();
           this.history.push();
-          this.toast('Image selected');
+          this.toast(__('Image selected', 'easy-email-builder-lite'));
         });
         frame.open();
       });
@@ -1742,7 +1760,7 @@ export default class EBBuilder {
           if (iconInput) iconInput.value = (icon || '').startsWith('lucide:') ? '' : (icon || '');
           row.querySelectorAll('[data-icon-preview]').forEach(el => el.innerHTML = u.iconListItemHtml(icon || '', 18));
           const pickBtn = row.querySelector('[data-icon-pick]');
-          if (pickBtn) pickBtn.textContent = (icon || '').startsWith('lucide:') ? `Lucide: ${(icon||'').slice(7)}` : 'Choose icon';
+          if (pickBtn) pickBtn.textContent = (icon || '').startsWith('lucide:') ? `Lucide: ${(icon||'').slice(7)}` : __('Choose icon', 'easy-email-builder-lite');
           this.renderCanvas(); this.history.push();
           if (rerender) this.renderSettings();
         };
@@ -1755,7 +1773,7 @@ export default class EBBuilder {
           iconInput.addEventListener('change', () => this.history.push());
         }
         if (textInput) { textInput.addEventListener('input', () => { b.props.items[idx].text = textInput.value; this.renderCanvas(); const t=row.querySelector('[data-icon-title]'); if(t) t.textContent=textInput.value.trim()||`Item ${idx+1}`; }); textInput.addEventListener('change', ()=>this.history.push()); }
-        if (linkInput) { linkInput.addEventListener('input', () => { b.props.items[idx].link = linkInput.value; this.renderCanvas(); const s=row.querySelector('[data-icon-summary]'); if(s) s.textContent=linkInput.value||'No link'; }); linkInput.addEventListener('change', () => { const result = this.checkLink(linkInput, { allowResetLink: true }); if (result.changed) { b.props.items[idx].link = result.value; this.renderCanvas(); } this.history.push(); }); }
+        if (linkInput) { linkInput.addEventListener('input', () => { b.props.items[idx].link = linkInput.value; this.renderCanvas(); const s=row.querySelector('[data-icon-summary]'); if(s) s.textContent=linkInput.value||__('No link', 'easy-email-builder-lite'); }); linkInput.addEventListener('change', () => { const result = this.checkLink(linkInput, { allowResetLink: true }); if (result.changed) { b.props.items[idx].link = result.value; this.renderCanvas(); } this.history.push(); }); }
         if (rem) rem.addEventListener('click', (e) => { e.stopPropagation(); b.props.items.splice(idx,1); if(this._openIconId===item.id) this._openIconId=(b.props.items[0]&&b.props.items[0].id)||null; this.renderCanvas(); this.history.push(); this.renderSettings(); });
       });
     }
@@ -1784,8 +1802,8 @@ export default class EBBuilder {
     wrap.querySelectorAll('[data-gallery-pick]').forEach(btn => btn.addEventListener('click', (e) => {
       e.preventDefault();
       const idx = parseInt(btn.dataset.galleryPick,10);
-      if (!window.wp || !window.wp.media) { this.showError('WordPress Media Library is not available on this page.'); return; }
-      const frame = window.wp.media({ title: 'Select or upload an image', button: { text: 'Use this image' }, library: { type: 'image' }, multiple: false });
+      if (!window.wp || !window.wp.media) { this.showError(__('WordPress Media Library is not available on this page.', 'easy-email-builder-lite')); return; }
+      const frame = window.wp.media({ title: __('Select or upload an image', 'easy-email-builder-lite'), button: { text: __('Use this image', 'easy-email-builder-lite') }, library: { type: 'image' }, multiple: false });
       frame.on('select', () => {
         const attachment = frame.state().get('selection').first().toJSON();
         if (!Array.isArray(b.props.images)) b.props.images = [];
@@ -1980,7 +1998,7 @@ export default class EBBuilder {
 
     const buildHtml = async () => {
       await this.utils.loadLucideIconData();
-      return this.renderer.buildExportHtml(tplNameEl ? tplNameEl.value : 'Email');
+      return this.renderer.buildExportHtml(tplNameEl ? tplNameEl.value : __('Email', 'easy-email-builder-lite'));
     };
 
     if (exportBtn) exportBtn.addEventListener('click', async () => {
@@ -1990,7 +2008,7 @@ export default class EBBuilder {
     const copyBtn = document.getElementById('copyHtmlBtn');
     if (copyBtn) copyBtn.addEventListener('click', () => {
       exportArea.select();
-      navigator.clipboard.writeText(exportArea.value).then(() => this.toast('HTML copied'));
+      navigator.clipboard.writeText(exportArea.value).then(() => this.toast(__('HTML copied', 'easy-email-builder-lite')));
     });
     const downloadBtn = document.getElementById('downloadHtmlBtn');
     if (downloadBtn) downloadBtn.addEventListener('click', async () => {
@@ -2002,7 +2020,7 @@ export default class EBBuilder {
       a.href = url; a.download = fname + '.html';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      this.toast('Download started');
+      this.toast(__('Download started', 'easy-email-builder-lite'));
     });
 
     this.bindPreview();
@@ -2084,17 +2102,21 @@ export default class EBBuilder {
     const tplNameEl = document.getElementById('tplName');
     const useOrder = source && source.value === 'order';
     const orderId = useOrder ? parseInt(orderInput.value, 10) || 0 : 0;
-    if (useOrder && !orderId) { status.textContent = 'Enter an order ID'; return; }
+    if (useOrder && !orderId) { status.textContent = __('Enter an order ID', 'easy-email-builder-lite'); return; }
 
-    status.textContent = 'Rendering…';
+    status.textContent = __('Rendering…', 'easy-email-builder-lite');
     try {
       const res = await this.api.preview({ data: this.currentData(), title: tplNameEl ? tplNameEl.value : '', order_id: orderId });
       frame.srcdoc = res.html;
-      status.textContent = res.source === 'order' ? `Showing order #${orderId}` : 'Showing sample data';
+      status.textContent = res.source === 'order' ? sprintf(
+        /* translators: %d: order number. */
+        __('Showing order #%d', 'easy-email-builder-lite'), orderId) : __('Showing sample data', 'easy-email-builder-lite');
     } catch (err) {
       await this.utils.loadLucideIconData();
-      frame.srcdoc = this.renderer.buildExportHtml(tplNameEl ? tplNameEl.value : 'Email');
-      status.textContent = 'Could not render on the server: ' + err.message;
+      frame.srcdoc = this.renderer.buildExportHtml(tplNameEl ? tplNameEl.value : __('Email', 'easy-email-builder-lite'));
+      status.textContent = sprintf(
+        /* translators: %s: error message. */
+        __('Could not render on the server: %s', 'easy-email-builder-lite'), err.message);
     }
   }
 
@@ -2116,7 +2138,7 @@ export default class EBBuilder {
   async storeTemplate() {
     const tplNameEl = document.getElementById('tplName');
     const tplCatEl = document.getElementById('tplCategory');
-    const name = (tplNameEl ? tplNameEl.value.trim() : '') || 'Untitled template';
+    const name = (tplNameEl ? tplNameEl.value.trim() : '') || __('Untitled template', 'easy-email-builder-lite');
     const category = tplCatEl ? tplCatEl.value.trim() : '';
     const payload = { name, category, data: this.currentData() };
     const savedTemplateId = Number(this.state.currentTemplateId);
@@ -2144,15 +2166,19 @@ export default class EBBuilder {
         window.history.replaceState({}, '', url);
       }
       this.savedMark = mark;
-      this.toast('Template saved');
+      this.toast(__('Template saved', 'easy-email-builder-lite'));
     } catch (err) {
       if (isUpdate && err.status === 404) {
         this.state.currentTemplateId = 0;
-        this.toast('That template no longer existed — saving as a new one');
+        this.toast(__('That template no longer existed — saving as a new one', 'easy-email-builder-lite'));
         return this.storeTemplate();
       }
-      const details = err.data && Array.isArray(err.data.errors) ? '\n• ' + err.data.errors.slice(0, 5).map(e => e.message + (e.line ? ` (line ${e.line})` : '')).join('\n• ') : '';
-      this.showError('Could not save: ' + err.message + details);
+      const details = err.data && Array.isArray(err.data.errors) ? '\n• ' + err.data.errors.slice(0, 5).map(e => e.message + (e.line ? ' ' + sprintf(
+        /* translators: %d: line number. */
+        __('(line %d)', 'easy-email-builder-lite'), e.line) : '')).join('\n• ') : '';
+      this.showError(sprintf(
+        /* translators: %s: error message. */
+        __('Could not save: %s', 'easy-email-builder-lite'), err.message) + details);
     }
   }
 
@@ -2168,21 +2194,23 @@ export default class EBBuilder {
   async renderVersionList() {
     const u = this.utils;
     const wrap = document.getElementById('versionList');
-    if (!this.state.currentTemplateId) { wrap.innerHTML = `<p class="note">Save this template at least once — revisions appear here after that.</p>`; return; }
-    wrap.innerHTML = `<p class="note">Loading…</p>`;
+    if (!this.state.currentTemplateId) { wrap.innerHTML = `<p class="note">${esc(__('Save this template at least once — revisions appear here after that.', 'easy-email-builder-lite'))}</p>`; return; }
+    wrap.innerHTML = `<p class="note">${esc(__('Loading…', 'easy-email-builder-lite'))}</p>`;
     try {
       const list = await this.api.listRevisions(this.state.currentTemplateId);
-      if (!list.length) { wrap.innerHTML = `<p class="note">No earlier versions yet. When you change this template and save it, the version from before that save appears here.</p>`; return; }
+      if (!list.length) { wrap.innerHTML = `<p class="note">${esc(__('No earlier versions yet. When you change this template and save it, the version from before that save appears here.', 'easy-email-builder-lite'))}</p>`; return; }
       wrap.innerHTML = list.map(v => `
-        <div class="lib-row"><div><div class="name">${u.escapeHtml(v.date_display)}</div><div class="meta">${v.title ? u.escapeHtml(v.title) + ' · ' : ''}by ${u.escapeHtml(v.author)}</div></div>
-        <div class="lib-actions"><button data-restore="${v.id}">Restore</button></div></div>`).join('');
+        <div class="lib-row"><div><div class="name">${u.escapeHtml(v.date_display)}</div><div class="meta">${v.title ? u.escapeHtml(v.title) + ' · ' : ''}${esc(sprintf(
+        /* translators: %s: user name. */
+        __('by %s', 'easy-email-builder-lite'), v.author))}</div></div>
+        <div class="lib-actions"><button data-restore="${v.id}">${esc(__('Restore', 'easy-email-builder-lite'))}</button></div></div>`).join('');
       wrap.querySelectorAll('[data-restore]').forEach(btn => btn.addEventListener('click', async () => {
-        const ok = await this.confirmDialog('Your current unsaved changes will be replaced.', { title: 'Restore this version?' });
+        const ok = await this.confirmDialog(__('Your current unsaved changes will be replaced.', 'easy-email-builder-lite'), { title: __('Restore this version?', 'easy-email-builder-lite') });
         if (!ok) return;
         try {
           const res = await this.api.restoreRevision(this.state.currentTemplateId, btn.dataset.restore);
           const data = res && res.data;
-          if (!data || (!Array.isArray(data.blocks) && data.mode !== 'html')) throw new Error('Restored version contained no template data');
+          if (!data || (!Array.isArray(data.blocks) && data.mode !== 'html')) throw new Error(__('Restored version contained no template data', 'easy-email-builder-lite'));
           this.state.restore(data);
           this.state.currentTemplateId = res.id || this.state.currentTemplateId;
           const tplNameEl = document.getElementById('tplName');
@@ -2192,9 +2220,11 @@ export default class EBBuilder {
           this.refreshAll();
           this.markSaved();
           document.getElementById('historyOverlay').classList.remove('open');
-          this.toast('Version restored');
+          this.toast(__('Version restored', 'easy-email-builder-lite'));
         } catch (err) {
-          this.showError('Could not restore: ' + err.message);
+          this.showError(sprintf(
+        /* translators: %s: error message. */
+        __('Could not restore: %s', 'easy-email-builder-lite'), err.message));
         }
       }));
     } catch (err) {
@@ -2245,7 +2275,7 @@ export default class EBBuilder {
 
   renderBlockList() {
     const content = document.getElementById('blockListContent');
-    if (!this.state.blocks.length) { content.innerHTML = `<p class="note">This email is empty — drag a block onto the canvas first.</p>`; return; }
+    if (!this.state.blocks.length) { content.innerHTML = `<p class="note">${esc(__('This email is empty — drag a block onto the canvas first.', 'easy-email-builder-lite'))}</p>`; return; }
     content.innerHTML = this.renderBlockListLevel(this.state.blocks, 0);
     this.bindBlockListEvents(content);
   }
@@ -2255,17 +2285,19 @@ export default class EBBuilder {
     return list.map((b, i) => {
       const indent = 12 + depth * 20;
       let rows = `<div class="block-list-row" draggable="true" style="padding-left:${indent}px;" data-blid="${b.id}">
-        <span class="block-list-drag" title="Drag to reorder">${u.icon('grip')}</span>
+        <span class="block-list-drag" title="${esc(__('Drag to reorder', 'easy-email-builder-lite'))}">${u.icon('grip')}</span>
         <span class="block-list-icon">${this.blockListIcon(b)}</span>
         <span class="block-list-label">${u.escapeHtml(this.blockListLabel(b))}</span>
         <span class="block-list-preview">${u.escapeHtml(this.blockListPreview(b))}</span>
         <span class="block-list-actions">
-          <button data-bldel title="Delete" class="danger">${u.icon('trash')}</button>
+          <button data-bldel title="${esc(__('Delete', 'easy-email-builder-lite'))}" class="danger">${u.icon('trash')}</button>
         </span>
       </div>`;
       if (b.type === 'section') {
         b.props.columns.forEach((col, ci) => {
-          rows += `<div class="block-list-col-label" style="padding-left:${indent + 20}px;">Column ${ci + 1}</div>`;
+          rows += `<div class="block-list-col-label" style="padding-left:${indent + 20}px;">${esc(sprintf(
+        /* translators: %d: column number. */
+        __('Column %d', 'easy-email-builder-lite'), ci + 1))}</div>`;
           rows += this.renderBlockListLevel(col.blocks, depth + 2);
         });
       } else if (b.type === 'group') {
@@ -2340,7 +2372,7 @@ export default class EBBuilder {
       const delBtn = row.querySelector('[data-bldel]');
       if (delBtn) delBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        const ok = await this.confirmDialog('This block will be removed from the email.', { title: 'Delete this block?', danger: true, confirmText: 'Yes, delete it' });
+        const ok = await this.confirmDialog(__('This block will be removed from the email.', 'easy-email-builder-lite'), { title: __('Delete this block?', 'easy-email-builder-lite'), danger: true, confirmText: __('Yes, delete it', 'easy-email-builder-lite') });
         if (!ok) return;
         this.deleteBlock(id);
         this.renderBlockList();

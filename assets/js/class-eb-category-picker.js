@@ -1,3 +1,5 @@
+import { __, sprintf, esc } from './eb-i18n.js';
+
 /**
  * Category dropdown in the builder's top bar.
  *
@@ -39,9 +41,11 @@ export default class EBCategoryPicker {
   sync() {
     if (!this.button) return;
     const name = this.input.value;
-    this.button.querySelector('.category-value').textContent = name || 'None';
+    this.button.querySelector('.category-value').textContent = name || __('None', 'easy-email-builder-lite');
     this.button.classList.toggle('is-empty', !name);
-    this.button.title = name ? 'Category: ' + name : 'Choose a category';
+    this.button.title = name ? sprintf(
+        /* translators: %s: category name. */
+        __('Category: %s', 'easy-email-builder-lite'), name) : __('Choose a category', 'easy-email-builder-lite');
   }
 
   open() {
@@ -49,9 +53,9 @@ export default class EBCategoryPicker {
     const panel = document.createElement('div');
     panel.className = 'category-panel';
     panel.innerHTML = `
-      <div class="category-search"><input type="text" maxlength="100" placeholder="Search or type a new category" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="categoryList" aria-label="Search or add a category"></div>
-      <div class="category-list" id="categoryList" role="listbox" aria-label="Categories"></div>
-      ${this.builder.config.categoriesUrl ? `<a class="category-manage" href="${this.builder.utils.escapeAttr(this.builder.config.categoriesUrl)}" target="_blank" rel="noopener">Manage categories</a>` : ''}`;
+      <div class="category-search"><input type="text" maxlength="100" placeholder="${esc(__('Search or type a new category', 'easy-email-builder-lite'))}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="categoryList" aria-label="${esc(__('Search or add a category', 'easy-email-builder-lite'))}"></div>
+      <div class="category-list" id="categoryList" role="listbox" aria-label="${esc(__('Categories', 'easy-email-builder-lite'))}"></div>
+      ${this.builder.config.categoriesUrl ? `<a class="category-manage" href="${this.builder.utils.escapeAttr(this.builder.config.categoriesUrl)}" target="_blank" rel="noopener">${esc(__('Manage categories', 'easy-email-builder-lite'))}</a>` : ''}`;
     this.box.closest('.eb-wrap').appendChild(panel);
     this.panel = panel;
     this.search = panel.querySelector('input');
@@ -90,10 +94,12 @@ export default class EBCategoryPicker {
     const row = (cls, attrs, html, on) => `<button type="button" tabindex="-1" class="category-option ${cls}${on ? ' is-selected' : ''}" role="option" aria-selected="${on ? 'true' : 'false'}" ${attrs}>${html}</button>`;
     const tick = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 
-    let html = typed ? '' : row('is-none', 'data-name=""', `<span>No category</span>${tick}`, !current);
+    let html = typed ? '' : row('is-none', 'data-name=""', `<span>${esc(__('No category', 'easy-email-builder-lite'))}</span>${tick}`, !current);
     html += found.map(c => row('', `data-name="${u.escapeAttr(c.name)}" style="padding-left:${10 + (typed ? 0 : c.depth) * 16}px"`, `<span>${u.escapeHtml(c.name)}</span>${tick}`, c.name === current)).join('');
-    if (typed && !exact) html += row('is-add', `data-add="${u.escapeAttr(typed)}"`, `<b aria-hidden="true">+</b><span>Add “${u.escapeHtml(typed)}”</span>`, false);
-    if (!typed && !this.items.length) html += '<p class="category-empty">No categories yet. Type a name above to add one.</p>';
+    if (typed && !exact) html += row('is-add', `data-add="${u.escapeAttr(typed)}"`, `<b aria-hidden="true">+</b><span>${esc(sprintf(
+        /* translators: %s: category name. */
+        __('Add “%s”', 'easy-email-builder-lite'), typed))}</span>`, false);
+    if (!typed && !this.items.length) html += `<p class="category-empty">${esc(__('No categories yet. Type a name above to add one.', 'easy-email-builder-lite'))}</p>`;
     this.list.innerHTML = html;
 
     const rows = this.rows();
@@ -144,10 +150,12 @@ export default class EBCategoryPicker {
       }
       this.set(name);
       this.close(true);
-      this.builder.toast(`Category “${name}” added`);
+      this.builder.toast(sprintf(
+        /* translators: %s: category name. */
+        __('Category “%s” added', 'easy-email-builder-lite'), name));
     } catch (err) {
       row.disabled = false;
-      this.builder.showError(err.message, 'The category could not be added');
+      this.builder.showError(err.message, __('The category could not be added', 'easy-email-builder-lite'));
     } finally {
       this.adding = false;
     }

@@ -99,7 +99,6 @@ class EEBLite_Icon_PNG {
 
 		$small = imagecreatetruecolor( self::SIZE, self::SIZE );
 		imagecopyresampled( $small, $big, 0, 0, 0, 0, self::SIZE, self::SIZE, $big_px, $big_px );
-		imagedestroy( $big );
 
 		$out = imagecreatetruecolor( self::SIZE, self::SIZE );
 		imagealphablending( $out, false );
@@ -114,9 +113,7 @@ class EEBLite_Icon_PNG {
 				imagesetpixel( $out, $x, $y, imagecolorallocatealpha( $out, $r, $g, $b, $a ) );
 			}
 		}
-		imagedestroy( $small );
 		$ok = imagepng( $out, $path );
-		imagedestroy( $out );
 		return $ok && file_exists( $path ) && filesize( $path ) > 0;
 	}
 

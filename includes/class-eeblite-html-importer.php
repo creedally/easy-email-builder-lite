@@ -83,18 +83,20 @@ class EEBLite_Html_Importer {
 	 * Maps forbidden element names to the validation error messages explaining
 	 * why each element is not permitted in email content.
 	 *
-	 * @var array
+	 * @return array<string, string>
 	 */
-	private static $forbidden = array(
-		'script'   => 'JavaScript is not allowed in emails',
-		'iframe'   => 'iframes are not supported by email clients and are unsafe',
-		'frame'    => 'frames are not supported by email clients',
-		'frameset' => 'frames are not supported by email clients',
-		'object'   => 'embedded objects are not allowed',
-		'embed'    => 'embedded objects are not allowed',
-		'applet'   => 'applets are not allowed',
-		'base'     => '<base> changes how every link resolves and is not allowed',
-	);
+	private static function forbidden_tags() {
+		return array(
+			'script'   => __( 'JavaScript is not allowed in emails', 'easy-email-builder-lite' ),
+			'iframe'   => __( 'iframes are not supported by email clients and are unsafe', 'easy-email-builder-lite' ),
+			'frame'    => __( 'frames are not supported by email clients', 'easy-email-builder-lite' ),
+			'frameset' => __( 'frames are not supported by email clients', 'easy-email-builder-lite' ),
+			'object'   => __( 'embedded objects are not allowed', 'easy-email-builder-lite' ),
+			'embed'    => __( 'embedded objects are not allowed', 'easy-email-builder-lite' ),
+			'applet'   => __( 'applets are not allowed', 'easy-email-builder-lite' ),
+			'base'     => __( '<base> changes how every link resolves and is not allowed', 'easy-email-builder-lite' ),
+		);
+	}
 
 	/**
 	 * HTML elements that may be unsuitable for email client compatibility.
@@ -103,19 +105,21 @@ class EEBLite_Html_Importer {
 	 * are detected during HTML validation. Their presence generates warnings
 	 * rather than automatically preventing import.
 	 *
-	 * @var array
+	 * @return array<string, string>
 	 */
-	private static $risky = array(
-		'form'     => 'forms do not work in most email clients',
-		'input'    => 'form controls do not work in most email clients',
-		'select'   => 'form controls do not work in most email clients',
-		'textarea' => 'form controls do not work in most email clients',
-		'button'   => '<button> does not work in most email clients — use a styled link instead',
-		'svg'      => 'inline SVG is not supported by Gmail/Outlook',
-		'canvas'   => '<canvas> is not supported by email clients',
-		'video'    => '<video> is not supported by most email clients',
-		'audio'    => '<audio> is not supported by most email clients',
-	);
+	private static function risky_tags() {
+		return array(
+			'form'     => __( 'forms do not work in most email clients', 'easy-email-builder-lite' ),
+			'input'    => __( 'form controls do not work in most email clients', 'easy-email-builder-lite' ),
+			'select'   => __( 'form controls do not work in most email clients', 'easy-email-builder-lite' ),
+			'textarea' => __( 'form controls do not work in most email clients', 'easy-email-builder-lite' ),
+			'button'   => __( '<button> does not work in most email clients — use a styled link instead', 'easy-email-builder-lite' ),
+			'svg'      => __( 'inline SVG is not supported by Gmail/Outlook', 'easy-email-builder-lite' ),
+			'canvas'   => __( '<canvas> is not supported by email clients', 'easy-email-builder-lite' ),
+			'video'    => __( '<video> is not supported by most email clients', 'easy-email-builder-lite' ),
+			'audio'    => __( '<audio> is not supported by most email clients', 'easy-email-builder-lite' ),
+		);
+	}
 
 	/**
 	 * HTML element names recognized by the importer.
@@ -548,7 +552,7 @@ class EEBLite_Html_Importer {
 				}
 
 				if ( ! $closed ) {
-					$add( $errors, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'The <%s> tag is never closed (missing ">").', 'easy-email-builder-lite' ), $name ), $tag_at );
+					$add( $errors, sprintf( /* translators: %s: HTML tag name. */ __( 'The <%s> tag is never closed (missing ">").', 'easy-email-builder-lite' ), $name ), $tag_at );
 					$i = ( $j > $tag_at ) ? $j : $tag_at + 1;
 					continue;
 				}
@@ -558,11 +562,11 @@ class EEBLite_Html_Importer {
 				if ( isset( $seen[ $name ] ) ) {
 					++$seen[ $name ];
 					if ( $seen[ $name ] > 1 ) {
-						$add( $errors, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'The document contains more than one <%s> tag.', 'easy-email-builder-lite' ), $name ), $tag_at );
+						$add( $errors, sprintf( /* translators: %s: HTML tag name. */ __( 'The document contains more than one <%s> tag.', 'easy-email-builder-lite' ), $name ), $tag_at );
 					}
 					$parent = $stack ? $stack[ count( $stack ) - 1 ][0] : '';
 					if ( ( 'head' === $name || 'body' === $name ) && 'html' !== $parent ) {
-						$add( $errors, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( '<%s> must be a direct child of <html>.', 'easy-email-builder-lite' ), $name ), $tag_at );
+						$add( $errors, sprintf( /* translators: %s: HTML tag name. */ __( '<%s> must be a direct child of <html>.', 'easy-email-builder-lite' ), $name ), $tag_at );
 					}
 					if ( 'html' === $name && $stack ) {
 						$add( $errors, __( '<html> must be the outermost element.', 'easy-email-builder-lite' ), $tag_at );
@@ -604,7 +608,7 @@ class EEBLite_Html_Importer {
 			if ( in_array( $open[0], self::$optional_end, true ) ) {
 				continue;
 			}
-			$add( $errors, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'The <%s> tag is opened here but never closed.', 'easy-email-builder-lite' ), $open[0] ), $open[1] );
+			$add( $errors, sprintf( /* translators: %s: HTML tag name. */ __( 'The <%s> tag is opened here but never closed.', 'easy-email-builder-lite' ), $open[0] ), $open[1] );
 		}
 
 		if ( 0 === $seen['html'] ) {
@@ -720,7 +724,7 @@ class EEBLite_Html_Importer {
 			}
 		}
 		if ( -1 === $found ) {
-			$add( $errors, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'Unexpected closing tag </%s> — there is no matching opening tag.', 'easy-email-builder-lite' ), $name ), $offset );
+			$add( $errors, sprintf( /* translators: %s: HTML tag name. */ __( 'Unexpected closing tag </%s> — there is no matching opening tag.', 'easy-email-builder-lite' ), $name ), $offset );
 			return;
 		}
 
@@ -729,7 +733,7 @@ class EEBLite_Html_Importer {
 				$add(
 					$errors,
 					sprintf(
-						/* translators: 1: HTML attribute name. 2: HTML tag name. */
+						/* translators: 1: opened tag name. 2: closing tag name. */
 						__( 'The <%1$s> tag opened here is not closed before </%2$s>.', 'easy-email-builder-lite' ),
 						$stack[ $k ][0],
 						$name
@@ -761,12 +765,14 @@ class EEBLite_Html_Importer {
 	 * @return void
 	 */
 	private static function check_tag( $name, $attrs, $offset, &$errors, &$warnings, &$stats, &$flags, $add ) {
-		if ( isset( self::$forbidden[ $name ] ) ) {
-			$add( $errors, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( '<%1$s> is not allowed: %2$s.', 'easy-email-builder-lite' ), $name, self::$forbidden[ $name ] ), $offset );
-		} elseif ( isset( self::$risky[ $name ] ) ) {
-			$add( $warnings, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( '<%1$s>: %2$s.', 'easy-email-builder-lite' ), $name, self::$risky[ $name ] ), $offset );
+		$forbidden = self::forbidden_tags();
+		$risky     = self::risky_tags();
+		if ( isset( $forbidden[ $name ] ) ) {
+			$add( $errors, sprintf( /* translators: 1: HTML tag name. 2: explanation. */ __( '<%1$s> is not allowed: %2$s.', 'easy-email-builder-lite' ), $name, $forbidden[ $name ] ), $offset );
+		} elseif ( isset( $risky[ $name ] ) ) {
+			$add( $warnings, sprintf( /* translators: 1: HTML tag name. 2: explanation. */ __( '<%1$s>: %2$s.', 'easy-email-builder-lite' ), $name, $risky[ $name ] ), $offset );
 		} elseif ( false === strpos( $name, ':' ) && ! in_array( $name, self::$known, true ) ) {
-			$add( $warnings, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( '<%s> is not a standard HTML element and will be ignored by most email clients.', 'easy-email-builder-lite' ), $name ), $offset );
+			$add( $warnings, sprintf( /* translators: %s: HTML tag name. */ __( '<%s> is not a standard HTML element and will be ignored by most email clients.', 'easy-email-builder-lite' ), $name ), $offset );
 		}
 
 		if ( 'meta' === $name ) {
@@ -823,19 +829,19 @@ class EEBLite_Html_Importer {
 			} else {
 				$clean = self::normalize_url( $src );
 				if ( preg_match( '/^file:/i', $clean ) ) {
-					$add( $errors, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'Image "%s" points to a local file, which recipients cannot load.', 'easy-email-builder-lite' ), self::shorten( $src ) ), $offset );
+					$add( $errors, sprintf( /* translators: %s: image address. */ __( 'Image "%s" points to a local file, which recipients cannot load.', 'easy-email-builder-lite' ), self::shorten( $src ) ), $offset );
 				} elseif ( preg_match( '/^data:image\/svg/i', $clean ) ) {
 					$add( $warnings, __( 'An SVG image is embedded as a data: URL — Gmail and Outlook will not display it.', 'easy-email-builder-lite' ), $offset );
 				} elseif ( preg_match( '/^data:image\//i', $clean ) ) {
 					$add( $warnings, __( 'An image is embedded as a data: URL — Gmail and Outlook block these. Replace it with a Media Library image.', 'easy-email-builder-lite' ), $offset );
 				} elseif ( preg_match( '/^http:\/\//i', $clean ) ) {
-					$add( $warnings, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'Image "%s" uses http:// — many clients block insecure images. Use https://.', 'easy-email-builder-lite' ), self::shorten( $src ) ), $offset );
+					$add( $warnings, sprintf( /* translators: %s: image address. */ __( 'Image "%s" uses http:// — many clients block insecure images. Use https://.', 'easy-email-builder-lite' ), self::shorten( $src ) ), $offset );
 				} elseif ( ! preg_match( '/^(https:\/\/|\/\/|cid:|\{\{)/i', $clean ) ) {
-					$add( $warnings, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */  __( 'Image "%s" is a relative path and will not load in an email. Replace it with a Media Library image after importing.', 'easy-email-builder-lite' ), self::shorten( $src ) ), $offset );
+					$add( $warnings, sprintf( /* translators: %s: image address. */  __( 'Image "%s" is a relative path and will not load in an email. Replace it with a Media Library image after importing.', 'easy-email-builder-lite' ), self::shorten( $src ) ), $offset );
 				}
 			}
 			if ( ! isset( $attrs['alt'] ) ) {
-				$add( $warnings, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'Image "%s" has no alt attribute.', 'easy-email-builder-lite' ), self::shorten( $src ) ), $offset );
+				$add( $warnings, sprintf( /* translators: %s: image address. */ __( 'Image "%s" has no alt attribute.', 'easy-email-builder-lite' ), self::shorten( $src ) ), $offset );
 			}
 		}
 
@@ -955,10 +961,10 @@ class EEBLite_Html_Importer {
 				$tag           = strtolower( $tm[1] . '.' . $tm[2] );
 				$found[ $tag ] = true;
 				if ( ! in_array( $tag, $known, true ) ) {
-					$add( $warnings, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'Unknown merge tag {{%s}} — it will be removed when the email is sent unless your code supplies a value for it.', 'easy-email-builder-lite' ), $tag ), $open );
+					$add( $warnings, sprintf( /* translators: %s: merge tag. */ __( 'Unknown merge tag {{%s}} — it will be removed when the email is sent unless your code supplies a value for it.', 'easy-email-builder-lite' ), $tag ), $open );
 				}
 			} else {
-				$add( $errors, sprintf( /* translators: 1: HTML attribute name. 2: HTML tag name. */ __( 'Unsupported merge tag "{{%s}}". Tags must look like {{group.key}} (for example {{customer.first_name}}).', 'easy-email-builder-lite' ), self::shorten( trim( $inner ), 40 ) ), $open );
+				$add( $errors, sprintf( /* translators: %s: merge tag. */ __( 'Unsupported merge tag "{{%s}}". Tags must look like {{group.key}} (for example {{customer.first_name}}).', 'easy-email-builder-lite' ), self::shorten( trim( $inner ), 40 ) ), $open );
 			}
 			$pos = $close + 2;
 		}

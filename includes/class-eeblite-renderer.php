@@ -766,10 +766,6 @@ class EEBLite_Renderer {
 			self::$accent = '#0E7C66';
 		}
 
-		if ( ! preg_match( '/^#[0-9a-fA-F]{6}$/', self::$accent ) ) {
-			self::$accent = '#0E7C66';
-		}
-
 		$full_context = array_replace_recursive( EEBLite_Merge_Tags::default_context(), $context );
 
 		$mobile_css = array();
@@ -1108,9 +1104,8 @@ class EEBLite_Renderer {
 					}
 					$cols_html .= '<td' . ( $stack ? ' class="eb-stack"' : '' ) . ' width="' . intval( self::p( $col, 'width', 50 ) ) . '%" valign="' . $valign . '" style="padding:0 8px 14px;">' . $col_inner . '</td>';
 				}
-				$pad_x                 = intval( self::p( $p, 'padX', 16 ) );
-								$pad_x = intval( self::p( $p, 'padX', 16 ) );
-				$mar                   = self::spacing_box( $p, 'margin' );
+				$pad_x = intval( self::p( $p, 'padX', 16 ) );
+				$mar   = self::spacing_box( $p, 'margin' );
 				if ( ! $mar ) {
 					$my  = intval( self::p( $p, 'marginY', 0 ) );
 					$mar = array(
@@ -1255,9 +1250,9 @@ class EEBLite_Renderer {
 				$unsubscribe_url   = $u( self::p( $p, 'unsubUrl', '#' ) );
 
 				$unsubscribe_html = '';
-				if ( '' !== trim( (string) $unsubscribe_label ) ) {
+				if ( '' !== trim( (string) $unsubscribe_label ) && '' !== $unsubscribe_url && '#' !== $unsubscribe_url ) {
 					$unsubscribe_html = '<div style="margin-top:10px;">' .
-						'<a href="' . ( '' !== $unsubscribe_url ? $unsubscribe_url : '#' ) .
+						'<a href="' . $unsubscribe_url .
 						'" style="color:' . esc_attr( $footer_color ) .
 						';text-decoration:underline;">' . $r( $unsubscribe_label ) . '</a>' .
 						'</div>';
@@ -1358,7 +1353,7 @@ class EEBLite_Renderer {
 			foreach ( $p['images'] as $v ) {
 				$v = trim( (string) $v );
 				if ( '' !== $v ) {
-					$out[] = $v; } 
+					$out[] = $v; }
 			}
 			if ( $out ) {
 				return $out; }
@@ -1367,7 +1362,7 @@ class EEBLite_Renderer {
 		foreach ( array( 'image1', 'image2', 'image3' ) as $k ) {
 			$v = trim( (string) self::p( $p, $k, '' ) );
 			if ( '' !== $v ) {
-				$out[] = $v; } 
+				$out[] = $v; }
 		}
 		return $out;
 	}

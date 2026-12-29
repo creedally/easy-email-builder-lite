@@ -598,6 +598,21 @@ class EEBLite_WooCommerce {
 	}
 
 	/**
+	 * Whether a template is assigned to a WooCommerce email, also while the integration is turned off.
+	 *
+	 * @param int $template_id Email template post ID.
+	 * @return bool
+	 */
+	public static function is_mapped_template( $template_id ) {
+		foreach ( self::get_registered_emails() as $email ) {
+			if ( self::get_selected_template_id( $email ) === (int) $template_id ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Whether an id belongs to a WooCommerce email that is currently registered.
 	 *
 	 * @param string $email_id WooCommerce email id, e.g. `new_order`.
@@ -1224,7 +1239,7 @@ class EEBLite_WooCommerce {
 					'height'  => true,
 					'viewbox' => true,
 					'role'    => true,
-				) 
+				)
 			),
 			'g'        => $common,
 			'path'     => array_merge( $common, array( 'd' => true ) ),
@@ -1234,7 +1249,7 @@ class EEBLite_WooCommerce {
 					'cx' => true,
 					'cy' => true,
 					'r'  => true,
-				) 
+				)
 			),
 			'ellipse'  => array_merge(
 				$common,
@@ -1243,7 +1258,7 @@ class EEBLite_WooCommerce {
 					'cy' => true,
 					'rx' => true,
 					'ry' => true,
-				) 
+				)
 			),
 			'rect'     => array_merge(
 				$common,
@@ -1254,7 +1269,7 @@ class EEBLite_WooCommerce {
 					'height' => true,
 					'rx'     => true,
 					'ry'     => true,
-				) 
+				)
 			),
 			'line'     => array_merge(
 				$common,
@@ -1263,7 +1278,7 @@ class EEBLite_WooCommerce {
 					'y1' => true,
 					'x2' => true,
 					'y2' => true,
-				) 
+				)
 			),
 			'polyline' => array_merge( $common, array( 'points' => true ) ),
 			'polygon'  => array_merge( $common, array( 'points' => true ) ),

@@ -4,7 +4,7 @@
  * Plugin URI:        https://store.creedally.com
  * Description:       Drag-and-drop email template builder with modern starter templates, HTML import, WooCommerce and Contact Form 7 integrations, dynamic content, conditional display, and server-side email rendering.
  * Version:           1.0.0
- * Requires at least: 5.8
+ * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            CreedAlly
  * Author URI:        https://creedally.com/
@@ -69,6 +69,15 @@ function eeblite_activate() {
 	flush_rewrite_rules();
 }
 register_activation_hook( __FILE__, 'eeblite_activate' );
+
+add_action(
+	'before_woocommerce_init',
+	function () {
+		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', EEBLITE_PLUGIN_FILE, true );
+		}
+	}
+);
 
 /**
  * Refreshes rewrite rules when the plugin is deactivated.

@@ -281,7 +281,7 @@ class EEBLite_Sanitizer {
 	/**
 	 * Validates and sanitizes a single template block.
 	 *
-	 * Checks the block structure and supported type, 
+	 * Checks the block structure and supported type,
 	 * resolves the property schema, sanitizes the properties, and generates
 	 * an ID when one is missing or invalid.
 	 *
@@ -306,7 +306,7 @@ class EEBLite_Sanitizer {
 			if ( $saved && $saved['type'] === $type && self::is_pro_block( $type, $saved['props'] ) ) {
 				return $saved;
 			}
-			return self::error( 'eeblite_pro_block', __( 'This block is available in the Pro version only.', 'easy-email-builder-lite' ) );
+			return self::error( 'eeblite_pro_block', __( 'This block was made with Easy Email Builder Pro.', 'easy-email-builder-lite' ) );
 		}
 		$known = array( 'header', 'brandlogo', 'heading', 'text', 'image', 'button', 'divider', 'spacer', 'html', 'section', 'group', 'rating', 'iconlist', 'gallery', 'progress', 'footer', 'woo' );
 		if ( ! in_array( $type, $known, true ) ) {
@@ -1150,7 +1150,7 @@ class EEBLite_Sanitizer {
 	 * @return bool True if the password-reset link placeholder is present; otherwise, false.
 	 */
 	private static function contains_reset_link( $value ) {
-		return (bool) preg_match( '/\{\{\s*user\.reset_password_link\s*\}\}/i', (string) $value );
+		return (bool) preg_match( '/\{\{\s*user\.reset_password_link\s*(?:\|[^{}]*)?\}\}/i', (string) $value );
 	}
 
 	/**
@@ -1547,7 +1547,7 @@ class EEBLite_Sanitizer {
 					'height'  => true,
 					'viewbox' => true,
 					'role'    => true,
-				) 
+				)
 			),
 			'g'        => $common,
 			'path'     => array_merge( $common, array( 'd' => true ) ),
@@ -1557,7 +1557,7 @@ class EEBLite_Sanitizer {
 					'cx' => true,
 					'cy' => true,
 					'r'  => true,
-				) 
+				)
 			),
 			'ellipse'  => array_merge(
 				$common,
@@ -1566,7 +1566,7 @@ class EEBLite_Sanitizer {
 					'cy' => true,
 					'rx' => true,
 					'ry' => true,
-				) 
+				)
 			),
 			'rect'     => array_merge(
 				$common,
@@ -1577,7 +1577,7 @@ class EEBLite_Sanitizer {
 					'height' => true,
 					'rx'     => true,
 					'ry'     => true,
-				) 
+				)
 			),
 			'line'     => array_merge(
 				$common,
@@ -1586,7 +1586,7 @@ class EEBLite_Sanitizer {
 					'y1' => true,
 					'x2' => true,
 					'y2' => true,
-				) 
+				)
 			),
 			'polyline' => array_merge( $common, array( 'points' => true ) ),
 			'polygon'  => array_merge( $common, array( 'points' => true ) ),

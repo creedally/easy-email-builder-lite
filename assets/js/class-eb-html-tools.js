@@ -1,3 +1,5 @@
+import { __ } from './eb-i18n.js';
+
 
 const FONT_URL = /\.(woff2?|ttf|otf|eot)(\?|#|$)|fonts\.(googleapis|gstatic)\.com/i;
 
@@ -129,7 +131,7 @@ export function setImageAlt(html, occ, alt) {
 
 export function shortUrl(url, max = 44) {
   const u = String(url || '');
-  if (u.startsWith('data:')) return 'embedded image (data URL)';
+  if (u.startsWith('data:')) return __('embedded image (data URL)', 'easy-email-builder-lite');
   return u.length > max ? u.slice(0, 22) + '…' + u.slice(-(max - 23)) : u;
 }
 

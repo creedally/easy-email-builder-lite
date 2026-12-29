@@ -158,7 +158,7 @@ class EEBLite_Admin {
 		if ( ! $post || EEBLITE_POST_TYPE !== $post->post_type || ! current_user_can( 'delete_post', $id ) ) {
 			return false;
 		}
-		if ( EEBLite_Email_Settings::is_wordpress_mapped_template( $id ) && ! current_user_can( 'manage_options' ) ) {
+		if ( ! EEBLite_Email_Settings::can_manage_assigned_template( $id ) ) {
 			return false;
 		}
 		if ( 'trash' === $action ) {
@@ -174,27 +174,25 @@ class EEBLite_Admin {
 	}
 
 	/**
-	 * What to show on Pro blocks in a template that was also edited in Pro.
+	 * Whether the separate Pro plugin is active, and where a template opens in it.
 	 *
-	 * @return array{state: string, url: string, editUrl: string}
+	 * @return array{active: bool, editUrl: string}
 	 */
 	private static function pro_status() {
 		$default = array(
-			'state'   => 'lite',
-			'url'     => '',
+			'state'   => '',
 			'editUrl' => '',
 		);
 
 		/**
 		 * Filters the state of the separate Pro plugin. Pro fills this in when it is active.
 		 *
-		 * @param array $status State, licence screen address and builder address.
+		 * @param array $status State ("active" when Pro can edit its blocks) and builder address.
 		 */
 		$status = apply_filters( 'eeblite_pro_status', $default );
 		$status = array_merge( $default, is_array( $status ) ? array_intersect_key( $status, $default ) : array() );
 		return array(
-			'state'   => sanitize_key( $status['state'] ),
-			'url'     => esc_url_raw( $status['url'] ),
+			'active'  => 'active' === $status['state'],
 			'editUrl' => esc_url_raw( $status['editUrl'] ),
 		);
 	}
@@ -303,6 +301,7 @@ class EEBLite_Admin {
 			if ( file_exists( $settings_path ) ) {
 				$asset = self::read_asset_file( 'eb-settings' );
 				wp_enqueue_script( 'eeblite-settings', EEBLITE_PLUGIN_URL . $settings_js, $asset['dependencies'], $asset['version'], true );
+				wp_set_script_translations( 'eeblite-settings', 'easy-email-builder-lite' );
 			}
 			return;
 		}
@@ -320,6 +319,7 @@ class EEBLite_Admin {
 		$builder_path = EEBLITE_PLUGIN_DIR . $builder_js;
 		$asset        = self::read_asset_file( 'eb-script' );
 		wp_enqueue_script( 'eeblite-builder', EEBLITE_PLUGIN_URL . $builder_js, $asset['dependencies'], file_exists( $builder_path ) ? filemtime( $builder_path ) : $asset['version'], true );
+		wp_set_script_translations( 'eeblite-builder', 'easy-email-builder-lite' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only template ID, not a state-changing action.
 		$template_id = isset( $_GET['template_id'] ) ? absint( wp_unslash( $_GET['template_id'] ) ) : 0;
 		$initial     = null;
@@ -379,7 +379,7 @@ class EEBLite_Admin {
 				'restUrl'          => esc_url_raw( rest_url( EEBLite_REST::NS ) ),
 				'nonce'            => wp_create_nonce( 'wp_rest' ),
 				'upgradeUrl'       => esc_url_raw( EEBLITE_UPGRADE_URL ),
-				'licence'          => self::pro_status(),
+				'pro'              => self::pro_status(),
 				'templateId'       => $found ? $template_id : 0,
 				'templateName'     => $name,
 				'category'         => $category,
@@ -648,7 +648,8 @@ class EEBLite_Admin {
 					array(
 						'post_type'    => EEBLITE_POST_TYPE,
 						'post_status'  => 'publish',
-						'post_title'   => $post->post_title . ' (copy)',
+						/* translators: %s: template name. */
+						'post_title'   => sprintf( __( '%s (copy)', 'easy-email-builder-lite' ), $post->post_title ),
 						'post_content' => wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
 					)
 				)

@@ -1,4 +1,5 @@
 import { scanImages, setImageUrl, setImageAlt, urlStatus, shortUrl, nodePath, nodeByPath, updateHtmlElement } from './class-eb-html-tools.js';
+import { __, _n, sprintf, esc } from './eb-i18n.js';
 
 export default class EBHtmlMode {
   constructor(builder) {
@@ -53,33 +54,43 @@ export default class EBHtmlMode {
 
   async check(html, target) {
     if (!String(html || '').trim()) {
-      target.innerHTML = this.reportHtml({ valid: false, errors: [{ message: 'Paste your HTML or upload a file first.', line: null }], warnings: [], stats: {} });
+      target.innerHTML = this.reportHtml({ valid: false, errors: [{ message: __('Paste your HTML or upload a file first.', 'easy-email-builder-lite'), line: null }], warnings: [], stats: {} });
       return null;
     }
-    target.innerHTML = '<div class="rep info">Checking the code…</div>';
+    target.innerHTML = `<div class="rep info">${esc(__('Checking the code…', 'easy-email-builder-lite'))}</div>`;
     try {
       const res = await this.b.api.validateHtml(html);
       target.innerHTML = this.reportHtml(res);
       return res;
     } catch (err) {
-      target.innerHTML = `<div class="rep bad"><strong>Could not check the code</strong><p>${this.u.escapeHtml(err.message)}</p></div>`;
+      target.innerHTML = `<div class="rep bad"><strong>${esc(__('Could not check the code', 'easy-email-builder-lite'))}</strong><p>${this.u.escapeHtml(err.message)}</p></div>`;
       return null;
     }
   }
 
   reportHtml(res) {
     const u = this.u;
-    const li = (i) => `<li>${u.escapeHtml(i.message)}${i.line ? ` <span class="ln">line ${i.line}</span>` : ''}</li>`;
+    const li = (i) => `<li>${u.escapeHtml(i.message)}${i.line ? ` <span class="ln">${esc(sprintf(
+        /* translators: %d: line number. */
+        __('line %d', 'easy-email-builder-lite'), i.line))}</span>` : ''}</li>`;
     const st = res.stats || {};
     let html = '';
     if (res.valid) {
       const kb = st.bytes ? (st.bytes / 1024).toFixed(1) + ' KB' : '';
-      html += `<div class="rep ok"><strong>✓ The HTML is valid</strong><p>${[kb, st.images != null ? st.images + ' image' + (st.images === 1 ? '' : 's') : '', (st.tags || []).length ? st.tags.length + ' merge tag' + (st.tags.length === 1 ? '' : 's') : ''].filter(Boolean).join(' · ')}</p></div>`;
+      html += `<div class="rep ok"><strong>${esc(__('✓ The HTML is valid', 'easy-email-builder-lite'))}</strong><p>${[kb, st.images != null ? sprintf(
+        /* translators: %d: number of images. */
+        _n('%d image', '%d images', st.images, 'easy-email-builder-lite'), st.images) : '', (st.tags || []).length ? sprintf(
+        /* translators: %d: number of merge tags. */
+        _n('%d merge tag', '%d merge tags', st.tags.length, 'easy-email-builder-lite'), st.tags.length) : ''].filter(Boolean).join(' · ')}</p></div>`;
     } else {
-      html += `<div class="rep bad"><strong>Import rejected — ${res.errors.length} problem${res.errors.length === 1 ? '' : 's'} found</strong><p>Fix the following in your HTML and try again. Nothing was imported.</p><ul>${res.errors.map(li).join('')}</ul></div>`;
+      html += `<div class="rep bad"><strong>${esc(sprintf(
+        /* translators: %d: number of problems. */
+        _n('Import rejected — %d problem found', 'Import rejected — %d problems found', res.errors.length, 'easy-email-builder-lite'), res.errors.length))}</strong><p>${esc(__('Fix the following in your HTML and try again. Nothing was imported.', 'easy-email-builder-lite'))}</p><ul>${res.errors.map(li).join('')}</ul></div>`;
     }
     if ((res.warnings || []).length) {
-      html += `<div class="rep warn"><strong>${res.warnings.length} note${res.warnings.length === 1 ? '' : 's'}</strong><p>${res.valid ? 'These do not block the import.' : ''}</p><ul>${res.warnings.map(li).join('')}</ul></div>`;
+      html += `<div class="rep warn"><strong>${esc(sprintf(
+        /* translators: %d: number of notes. */
+        _n('%d note', '%d notes', res.warnings.length, 'easy-email-builder-lite'), res.warnings.length))}</strong><p>${res.valid ? esc(__('These do not block the import.', 'easy-email-builder-lite')) : ''}</p><ul>${res.warnings.map(li).join('')}</ul></div>`;
     }
     return html;
   }
@@ -91,7 +102,7 @@ export default class EBHtmlMode {
     if (!(await this.b.confirmReplace())) return;
     this.load(html, res);
     this.el('importOverlay').classList.remove('open');
-    this.b.toast('HTML imported — click any image to replace it');
+    this.b.toast(__('HTML imported — click any image to replace it', 'easy-email-builder-lite'));
   }
 
   load(html, res) {
@@ -105,7 +116,7 @@ export default class EBHtmlMode {
 
     const nameEl = this.el('tplName');
     const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
-    if (nameEl && title && title[1].trim() && (!nameEl.value.trim() || nameEl.value.trim() === 'Untitled template')) {
+    if (nameEl && title && title[1].trim() && (!nameEl.value.trim() || nameEl.value.trim() === __('Untitled template', 'easy-email-builder-lite'))) {
       nameEl.value = title[1].replace(/\s+/g, ' ').trim().slice(0, 80);
     }
     this.b.history.push();
@@ -138,7 +149,7 @@ export default class EBHtmlMode {
     this.b.history.push();
     this.b.refreshAll();
     this.el('codeOverlay').classList.remove('open');
-    this.b.toast('HTML updated');
+    this.b.toast(__('HTML updated', 'easy-email-builder-lite'));
   }
 
   applyMode() {
@@ -152,7 +163,7 @@ export default class EBHtmlMode {
       const btn = this.el(id);
       if (!btn) return;
       btn.disabled = on;
-      btn.title = on ? 'Not available for imported HTML templates' : (id === 'designBtn' ? 'Design' : 'Block list');
+      btn.title = on ? __('Not available for imported HTML templates', 'easy-email-builder-lite') : (id === 'designBtn' ? __('Design', 'easy-email-builder-lite') : __('Block list', 'easy-email-builder-lite'));
     });
     if (on) {
       this.rescan();
@@ -175,7 +186,7 @@ export default class EBHtmlMode {
       canvas.innerHTML = '';
       frame = document.createElement('iframe');
       frame.className = 'html-frame';
-      frame.title = 'Imported email';
+      frame.title = __('Imported email', 'easy-email-builder-lite');
       frame.setAttribute('sandbox', 'allow-same-origin');
       frame.style.height = '640px';
       canvas.appendChild(frame);
@@ -325,7 +336,7 @@ export default class EBHtmlMode {
     } else {
       this.renderSettings();
     }
-    if (immediate) this.b.toast('Text updated');
+    if (immediate) this.b.toast(__('Text updated', 'easy-email-builder-lite'));
   }
 
   highlight(frame, scroll) {
@@ -347,9 +358,11 @@ export default class EBHtmlMode {
   frame() { return this.b.canvasEl.querySelector('iframe.html-frame'); }
 
   imageLabel(occ, index) {
-    if (occ.kind === 'background') return 'Background image';
-    if (occ.kind === 'css') return 'CSS background';
-    return 'Image ' + (this.images.filter(o => o.kind === 'img').indexOf(occ) + 1);
+    if (occ.kind === 'background') return __('Background image', 'easy-email-builder-lite');
+    if (occ.kind === 'css') return __('CSS background', 'easy-email-builder-lite');
+    return sprintf(
+        /* translators: %d: image number. */
+        __('Image %d', 'easy-email-builder-lite'), this.images.filter(o => o.kind === 'img').indexOf(occ) + 1);
   }
 
   thumbSrc(occ) {
@@ -359,11 +372,11 @@ export default class EBHtmlMode {
 
   badgeFor(occ) {
     switch (urlStatus(occ.url)) {
-      case 'relative': return '<span class="badge bad">Needs replacing — relative path</span>';
-      case 'insecure': return '<span class="badge warn">http:// — use https</span>';
-      case 'embedded': return '<span class="badge warn">Embedded — blocked by Gmail/Outlook</span>';
-      case 'tag': return '<span class="badge info">Dynamic (merge tag)</span>';
-      case 'empty': return '<span class="badge bad">No URL</span>';
+      case 'relative': return `<span class="badge bad">${esc(__('Needs replacing — relative path', 'easy-email-builder-lite'))}</span>`;
+      case 'insecure': return `<span class="badge warn">${esc(__('http:// — use https', 'easy-email-builder-lite'))}</span>`;
+      case 'embedded': return `<span class="badge warn">${esc(__('Embedded — blocked by Gmail/Outlook', 'easy-email-builder-lite'))}</span>`;
+      case 'tag': return `<span class="badge info">${esc(__('Dynamic (merge tag)', 'easy-email-builder-lite'))}</span>`;
+      case 'empty': return `<span class="badge bad">${esc(__('No URL', 'easy-email-builder-lite'))}</span>`;
       default: return '';
     }
   }
@@ -377,28 +390,36 @@ export default class EBHtmlMode {
     const rows = this.images.map((occ, i) => `
       <div class="img-row ${i === this.selected ? 'selected' : ''}" data-idx="${i}">
         <span class="img-thumb"><img src="${u.escapeAttr(this.thumbSrc(occ))}" alt=""></span>
-        <span class="img-meta"><strong>${u.escapeHtml(this.imageLabel(occ, i))}</strong><em>${u.escapeHtml(shortUrl(occ.url, 36))}</em>${this.badgeFor(occ)}<span class="badge bad img-fail" hidden>Failed to load</span></span>
-        <button type="button" class="btn" data-replace="${i}">Replace</button>
+        <span class="img-meta"><strong>${u.escapeHtml(this.imageLabel(occ, i))}</strong><em>${u.escapeHtml(shortUrl(occ.url, 36))}</em>${this.badgeFor(occ)}<span class="badge bad img-fail" hidden>${esc(__('Failed to load', 'easy-email-builder-lite'))}</span></span>
+        <button type="button" class="btn" data-replace="${i}">${esc(__('Replace', 'easy-email-builder-lite'))}</button>
       </div>`).join('');
     const warn = this.warnings.length
-      ? `<details class="html-warnings"><summary>${this.warnings.length} note${this.warnings.length === 1 ? '' : 's'} from the import check</summary><ul>${this.warnings.map(w => `<li>${u.escapeHtml(w.message)}${w.line ? ` <span class="ln">line ${w.line}</span>` : ''}</li>`).join('')}</ul></details>`
+      ? `<details class="html-warnings"><summary>${esc(sprintf(
+        /* translators: %d: number of notes. */
+        _n('%d note from the import check', '%d notes from the import check', this.warnings.length, 'easy-email-builder-lite'), this.warnings.length))}</summary><ul>${this.warnings.map(w => `<li>${u.escapeHtml(w.message)}${w.line ? ` <span class="ln">${esc(sprintf(
+        /* translators: %d: line number. */
+        __('line %d', 'easy-email-builder-lite'), w.line))}</span>` : ''}</li>`).join('')}</ul></details>`
       : '';
     panel.innerHTML = `
       <div class="panel-section">
-        <div class="html-panel-head"><span class="chip">HTML</span><strong>Imported template</strong></div>
-        <p class="html-panel-sub">${kb} KB · kept exactly as provided. Merge tags show as written here — use <strong>Preview</strong> (eye icon) to see them filled in.</p>
+        <div class="html-panel-head"><span class="chip">${esc(__('HTML', 'easy-email-builder-lite'))}</span><strong>${esc(__('Imported template', 'easy-email-builder-lite'))}</strong></div>
+        <p class="html-panel-sub">${esc(sprintf(
+        /* translators: %s: file size in kilobytes. */
+        __('%s KB · kept exactly as provided. Merge tags show as written here. Use Preview (eye icon) to see them filled in.', 'easy-email-builder-lite'), kb))}</p>
         <div class="html-panel-actions">
-          <button type="button" class="btn" data-hm="code">Edit HTML</button>
-          <button type="button" class="btn" data-hm="replace">Import new…</button>
+          <button type="button" class="btn" data-hm="code">${esc(__('Edit HTML', 'easy-email-builder-lite'))}</button>
+          <button type="button" class="btn" data-hm="replace">${esc(__('Import new…', 'easy-email-builder-lite'))}</button>
         </div>
         ${warn}
       </div>
       <div class="panel-section" style="border-bottom:none;">
-        <div class="panel-title-row"><p class="panel-title">Images (${this.images.length})</p></div>
-        ${this.images.length ? `<div class="img-list">${rows}</div>` : '<p class="note">No images were found in this email.</p>'}
-        <p class="note">Click an image in the preview, or use <strong>Replace</strong>, to pick a new one from your Media Library.</p>
+        <div class="panel-title-row"><p class="panel-title">${esc(sprintf(
+        /* translators: %d: number of images. */
+        __('Images (%d)', 'easy-email-builder-lite'), this.images.length))}</p></div>
+        ${this.images.length ? `<div class="img-list">${rows}</div>` : `<p class="note">${esc(__('No images were found in this email.', 'easy-email-builder-lite'))}</p>`}
+        <p class="note">${esc(__('Click an image in the preview, or use Replace, to pick a new one from your Media Library.', 'easy-email-builder-lite'))}</p>
         <div class="divider-line"></div>
-        <button type="button" class="btn" data-hm="blocks" style="width:100%;justify-content:center;">Start over with a template…</button>
+        <button type="button" class="btn" data-hm="blocks" style="width:100%;justify-content:center;">${esc(__('Start over with a template…', 'easy-email-builder-lite'))}</button>
       </div>`;
 
     panel.querySelector('[data-hm="code"]').addEventListener('click', () => this.openCode());
@@ -453,7 +474,7 @@ export default class EBHtmlMode {
     const occ = this.images[this.selected];
     if (occ) {
       const status = urlStatus(occ.url);
-      const note = { relative: 'A relative path will not load in an email — choose an image from the Media Library.', insecure: 'This image uses http://. Many email clients block insecure images.', embedded: 'Gmail and Outlook block embedded (data:) images. Upload it to the Media Library instead.', tag: 'This URL is filled in when the email is sent.', empty: 'This image has no URL.' }[status] || 'Hosted image.';
+      const note = { relative: __('A relative path will not load in an email — choose an image from the Media Library.', 'easy-email-builder-lite'), insecure: __('This image uses http://. Many email clients block insecure images.', 'easy-email-builder-lite'), embedded: __('Gmail and Outlook block embedded (data:) images. Upload it to the Media Library instead.', 'easy-email-builder-lite'), tag: __('This URL is filled in when the email is sent.', 'easy-email-builder-lite'), empty: __('This image has no URL.', 'easy-email-builder-lite') }[status] || __('Hosted image.', 'easy-email-builder-lite');
       const { link } = this.selectedDomInfo();
       const linkHref = link ? (link.getAttribute('href') || '') : '';
       el.innerHTML = `
@@ -462,15 +483,15 @@ export default class EBHtmlMode {
           <div class="field">
             <img class="img-preview" src="${u.escapeAttr(this.thumbSrc(occ))}" alt="" style="max-width:100%;max-height:160px;border-radius:6px;border:1px solid var(--border);display:block;">
           </div>
-          <div class="field"><label>Image URL</label>
+          <div class="field"><label>${esc(__('Image URL', 'easy-email-builder-lite'))}</label>
             <div style="display:flex;gap:6px;">
               <input type="text" data-hm-url value="${u.escapeAttr(occ.url)}" style="flex:1;">
-              <button type="button" class="btn" data-hm-media style="flex:none;">Choose Image</button>
+              <button type="button" class="btn" data-hm-media style="flex:none;">${esc(__('Choose Image', 'easy-email-builder-lite'))}</button>
             </div>
             <p class="note ${status === 'ok' || status === 'tag' ? '' : 'woo-warn'}">${note}</p>
           </div>
-          ${occ.kind === 'img' ? `<div class="field"><label>Alt text</label><input type="text" data-hm-alt value="${u.escapeAttr(occ.alt || '')}" placeholder="Describe the image for people who can’t see it"></div>` : ''}
-          <div class="field"><label>Link URL</label><input type="text" data-hm-link-href value="${u.escapeAttr(linkHref)}" placeholder="https:// (leave empty to remove link)"></div>
+          ${occ.kind === 'img' ? `<div class="field"><label>${esc(__('Alt text', 'easy-email-builder-lite'))}</label><input type="text" data-hm-alt value="${u.escapeAttr(occ.alt || '')}" placeholder="${esc(__('Describe the image for people who can’t see it', 'easy-email-builder-lite'))}"></div>` : ''}
+          <div class="field"><label>${esc(__('Link URL', 'easy-email-builder-lite'))}</label><input type="text" data-hm-link-href value="${u.escapeAttr(linkHref)}" placeholder="${esc(__('https:// (leave empty to remove link)', 'easy-email-builder-lite'))}"></div>
         </div>`;
       const url = el.querySelector('[data-hm-url]');
       url.addEventListener('change', () => this.setUrl(this.selected, url.value.trim()));
@@ -489,13 +510,13 @@ export default class EBHtmlMode {
       const linkHref = link ? (link.getAttribute('href') || '') : '';
       const linkTitle = link ? (link.getAttribute('title') || '') : (textEl.getAttribute('title') || '');
       const tags = (this.b.utils && this.b.utils.MERGE_TAGS) ? this.b.utils.MERGE_TAGS : [];
-      const options = tags.map(g => `<optgroup label="${g.group}">${g.tags.map(([tag,label]) => `<option value="${tag}">${label}</option>`).join('')}</optgroup>`).join('');
+      const options = tags.map(g => `<optgroup label="${esc(g.group)}">${g.tags.map(([tag,label]) => `<option value="${tag}">${esc(label)}</option>`).join('')}</optgroup>`).join('');
       el.innerHTML = `
         <div class="panel-section" style="border-bottom:none;">
-          <p class="panel-title">${link ? 'Link / text' : 'Text'} (${u.escapeHtml(tag)})</p>
-          <div class="field"><label>Text</label><textarea data-hm-text rows="4" style="width:100%;resize:vertical;">${u.escapeHtml(textVal)}</textarea><p class="note">Select text in the preview to use the formatting toolbar. You can also edit text here.</p></div>
-          <div class="field"><label>Dynamic tag</label><select data-hm-mtag style="width:100%;"><option value="">{ } Insert tag</option>${options}</select><p class="note">Places the tag at the cursor in the selected text.</p></div>
-          ${link ? `<div class="field"><label>Link URL</label><input type="text" data-hm-link-href value="${u.escapeAttr(linkHref)}" placeholder="https://"></div>` : ''}
+          <p class="panel-title">${link ? esc(__('Link / text', 'easy-email-builder-lite')) : esc(__('Text', 'easy-email-builder-lite'))} (${u.escapeHtml(tag)})</p>
+          <div class="field"><label>${esc(__('Text', 'easy-email-builder-lite'))}</label><textarea data-hm-text rows="4" style="width:100%;resize:vertical;">${u.escapeHtml(textVal)}</textarea><p class="note">${esc(__('Select text in the preview to use the formatting toolbar. You can also edit text here.', 'easy-email-builder-lite'))}</p></div>
+          <div class="field"><label>${esc(__('Dynamic tag', 'easy-email-builder-lite'))}</label><select data-hm-mtag style="width:100%;"><option value="">${esc(__('{ } Insert tag', 'easy-email-builder-lite'))}</option>${options}</select><p class="note">${esc(__('Places the tag at the cursor in the selected text.', 'easy-email-builder-lite'))}</p></div>
+          ${link ? `<div class="field"><label>${esc(__('Link URL', 'easy-email-builder-lite'))}</label><input type="text" data-hm-link-href value="${u.escapeAttr(linkHref)}" placeholder="https://"></div>` : ''}
         </div>`;
       const ta = el.querySelector('[data-hm-text]');
       ta.addEventListener('change', () => this.setTextContent(ta.value));
@@ -514,7 +535,7 @@ export default class EBHtmlMode {
       return;
     }
 
-    el.innerHTML = `<div class="settings-empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5-9 9"/></svg>Click text or an image in the preview to edit it.<br><br><small>Text edits directly on canvas. Images can be replaced. Links can be edited in this panel.</small></div>`;
+    el.innerHTML = `<div class="settings-empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5-9 9"/></svg>${esc(__('Click text or an image in the preview to edit it.', 'easy-email-builder-lite'))}<br><br><small>${esc(__('Text edits directly on canvas. Images can be replaced. Links can be edited in this panel.', 'easy-email-builder-lite'))}</small></div>`;
   }
 
   // Returns the link to store, or null when it is not valid (a message is shown under the field).
@@ -524,8 +545,8 @@ export default class EBHtmlMode {
   }
 
   pickImage(i) {
-    if (!window.wp || !window.wp.media) { this.b.showError('WordPress Media Library is not available on this page.'); return; }
-    const frame = window.wp.media({ title: 'Select or upload an image', button: { text: 'Use this image' }, library: { type: 'image' }, multiple: false });
+    if (!window.wp || !window.wp.media) { this.b.showError(__('WordPress Media Library is not available on this page.', 'easy-email-builder-lite')); return; }
+    const frame = window.wp.media({ title: __('Select or upload an image', 'easy-email-builder-lite'), button: { text: __('Use this image', 'easy-email-builder-lite') }, library: { type: 'image' }, multiple: false });
     frame.on('select', () => {
       const a = frame.state().get('selection').first().toJSON();
       this.setUrl(i, a.url, a.alt);
@@ -542,7 +563,7 @@ export default class EBHtmlMode {
       this.state.html = setImageAlt(this.state.html, this.images[i], mediaAlt);
       this.rescan();
     }
-    this.afterEdit('Image replaced');
+    this.afterEdit(__('Image replaced', 'easy-email-builder-lite'));
   }
 
   setAlt(i, alt) {
@@ -550,7 +571,7 @@ export default class EBHtmlMode {
     if (!occ || (occ.alt || '') === alt) return;
     this.state.html = setImageAlt(this.state.html, occ, alt);
     this.rescan();
-    this.afterEdit('Alt text updated');
+    this.afterEdit(__('Alt text updated', 'easy-email-builder-lite'));
   }
 
   setTextContent(value) {
@@ -560,7 +581,7 @@ export default class EBHtmlMode {
     });
     if (next === this.state.html) return;
     this.state.html = next;
-    this.afterEdit('Text updated', true);
+    this.afterEdit(__('Text updated', 'easy-email-builder-lite'), true);
   }
 
 
@@ -574,7 +595,7 @@ export default class EBHtmlMode {
     });
     if (next === this.state.html) return;
     this.state.html = next;
-    this.afterEdit(attr === 'href' ? 'Link updated' : 'Updated', true);
+    this.afterEdit(attr === 'href' ? __('Link updated', 'easy-email-builder-lite') : __('Updated', 'easy-email-builder-lite'), true);
   }
 
   setImageLink(url) {
@@ -600,7 +621,7 @@ export default class EBHtmlMode {
     if (next === this.state.html) return;
     this.state.html = next;
     // selection path may have changed when wrapping/unwrapping
-    this.afterEdit(url ? 'Image link updated' : 'Image link removed', true);
+    this.afterEdit(url ? __('Image link updated', 'easy-email-builder-lite') : __('Image link removed', 'easy-email-builder-lite'), true);
   }
 
   afterEdit(message, reloadFrame) {

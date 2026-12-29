@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Creates and assigns the default WordPress email templates.
+ * Creates the default WordPress email templates and selects them in Settings, turned off.
  */
 class EEBLite_Default_Templates {
 
@@ -71,7 +71,7 @@ class EEBLite_Default_Templates {
 				continue;
 			}
 
-			$settings['wordpress'][ $source ]         = 1;
+			$settings['wordpress'][ $source ]         = 0; // The site owner turns it on in Settings.
 			$settings['wordpress'][ $source . '_id' ] = $template_id;
 			$changed                                  = true;
 		}
@@ -261,7 +261,7 @@ class EEBLite_Default_Templates {
 					__( 'Welcome to {{site.name}}, {{user.first_name|there}}!', 'easy-email-builder-lite' ),
 					__( "Your account has been created.\n\n**Name:** {{user.user_name}}\n**Email:** {{user.email}}\n\nClick the button below to set your password and log in.", 'easy-email-builder-lite' ),
 					__( 'Set your password', 'easy-email-builder-lite' ),
-					'{{user.lostpassword_url}}'
+					'{{user.reset_password_link}}'
 				),
 			),
 			'new_user_registration_admin' => array(

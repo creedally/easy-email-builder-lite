@@ -58,110 +58,120 @@ class EEBLite_Merge_Tags {
 	public static function get_groups() {
 		$groups = array(
 			array(
-				'group' => 'Customer',
+				'key'   => 'Customer',
+				'group' => __( 'Customer', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{customer.first_name}}', 'First name' ),
-					array( '{{customer.last_name}}', 'Last name' ),
-					array( '{{customer.full_name}}', 'Full name' ),
-					array( '{{customer.email}}', 'Email' ),
-					array( '{{customer.phone}}', 'Phone' ),
-					array( '{{customer.company}}', 'Company' ),
-					array( '{{customer.address}}', 'Billing address' ),
+					array( '{{customer.first_name}}', __( 'First name', 'easy-email-builder-lite' ) ),
+					array( '{{customer.last_name}}', __( 'Last name', 'easy-email-builder-lite' ) ),
+					array( '{{customer.full_name}}', __( 'Full name', 'easy-email-builder-lite' ) ),
+					array( '{{customer.email}}', __( 'Email', 'easy-email-builder-lite' ) ),
+					array( '{{customer.phone}}', __( 'Phone', 'easy-email-builder-lite' ) ),
+					array( '{{customer.company}}', __( 'Company', 'easy-email-builder-lite' ) ),
+					array( '{{customer.address}}', __( 'Billing address', 'easy-email-builder-lite' ) ),
 				),
 			),
 			array(
-				'group' => 'User',
+				'key'   => 'User',
+				'group' => __( 'User', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{user.first_name}}', 'First name' ),
-					array( '{{user.last_name}}', 'Last name' ),
-					array( '{{user.user_name}}', 'User name' ),
-					array( '{{user.email}}', 'Email' ),
-					array( '{{user.website}}', 'Website' ),
-					array( '{{user.bio}}', 'Bio' ),
-					array( '{{user.reset_password_link}}', 'Reset Password Link' ),
-					array( '{{user.lostpassword_url}}', 'Lost Password URL' ),
-					array( '{{user.verify_url}}', 'Confirm Email URL (WooCommerce)' ),
+					array( '{{user.first_name}}', __( 'First name', 'easy-email-builder-lite' ) ),
+					array( '{{user.last_name}}', __( 'Last name', 'easy-email-builder-lite' ) ),
+					array( '{{user.user_name}}', __( 'User name', 'easy-email-builder-lite' ) ),
+					array( '{{user.email}}', __( 'Email', 'easy-email-builder-lite' ) ),
+					array( '{{user.website}}', __( 'Website', 'easy-email-builder-lite' ) ),
+					array( '{{user.bio}}', __( 'Bio', 'easy-email-builder-lite' ) ),
+					array( '{{user.reset_password_link}}', __( 'Reset Password Link', 'easy-email-builder-lite' ) ),
+					array( '{{user.lostpassword_url}}', __( 'Lost Password URL', 'easy-email-builder-lite' ) ),
+					array( '{{user.verify_url}}', __( 'Confirm Email URL (WooCommerce)', 'easy-email-builder-lite' ) ),
 				),
 			),
 			array(
-				'group' => 'Order',
+				'key'   => 'Order',
+				'group' => __( 'Order', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{order.number}}', 'Order number' ),
-					array( '{{order.date}}', 'Order date' ),
-					array( '{{order.status}}', 'Order status' ),
-					array( '{{order.subtotal}}', 'Subtotal' ),
-					array( '{{order.shipping_total}}', 'Shipping cost' ),
-					array( '{{order.discount_total}}', 'Discount' ),
-					array( '{{order.tax_total}}', 'Tax' ),
-					array( '{{order.total}}', 'Order total' ),
-					array( '{{order.payment_method}}', 'Payment method' ),
-					array( '{{order.transaction_id}}', 'Transaction ID' ),
-					array( '{{order.note}}', 'Customer note' ),
-					array( '{{order.view_url}}', 'View order URL' ),
-					array( '{{order.items_table}}', 'Items (plain text)' ),
-					array( '{{order.items_html}}', 'Items (styled table)' ),
+					array( '{{order.number}}', __( 'Order number', 'easy-email-builder-lite' ) ),
+					array( '{{order.date}}', __( 'Order date', 'easy-email-builder-lite' ) ),
+					array( '{{order.status}}', __( 'Order status', 'easy-email-builder-lite' ) ),
+					array( '{{order.subtotal}}', __( 'Subtotal', 'easy-email-builder-lite' ) ),
+					array( '{{order.shipping_total}}', __( 'Shipping cost', 'easy-email-builder-lite' ) ),
+					array( '{{order.discount_total}}', __( 'Discount', 'easy-email-builder-lite' ) ),
+					array( '{{order.tax_total}}', __( 'Tax', 'easy-email-builder-lite' ) ),
+					array( '{{order.total}}', __( 'Order total', 'easy-email-builder-lite' ) ),
+					array( '{{order.payment_method}}', __( 'Payment method', 'easy-email-builder-lite' ) ),
+					array( '{{order.transaction_id}}', __( 'Transaction ID', 'easy-email-builder-lite' ) ),
+					array( '{{order.note}}', __( 'Customer note', 'easy-email-builder-lite' ) ),
+					array( '{{order.view_url}}', __( 'View order URL', 'easy-email-builder-lite' ) ),
+					array( '{{order.items_table}}', __( 'Items (plain text)', 'easy-email-builder-lite' ) ),
+					array( '{{order.items_html}}', __( 'Items (styled table)', 'easy-email-builder-lite' ) ),
 				),
 			),
 			array(
-				'group' => 'Product',
+				'key'   => 'Product',
+				'group' => __( 'Product', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{product.name}}', 'Product name' ),
-					array( '{{product.price}}', 'Price' ),
-					array( '{{product.url}}', 'Product URL' ),
-					array( '{{product.image}}', 'Image URL' ),
-					array( '{{product.short_description}}', 'Short description' ),
-					array( '{{product.description}}', 'Description' ),
-					array( '{{product.sku}}', 'SKU' ),
+					array( '{{product.name}}', __( 'Product name', 'easy-email-builder-lite' ) ),
+					array( '{{product.price}}', __( 'Price', 'easy-email-builder-lite' ) ),
+					array( '{{product.url}}', __( 'Product URL', 'easy-email-builder-lite' ) ),
+					array( '{{product.image}}', __( 'Image URL', 'easy-email-builder-lite' ) ),
+					array( '{{product.short_description}}', __( 'Short description', 'easy-email-builder-lite' ) ),
+					array( '{{product.description}}', __( 'Description', 'easy-email-builder-lite' ) ),
+					array( '{{product.sku}}', __( 'SKU', 'easy-email-builder-lite' ) ),
 				),
 			),
 			array(
-				'group' => 'Coupon',
+				'key'   => 'Coupon',
+				'group' => __( 'Coupon', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{coupon.code}}', 'Coupon code' ),
-					array( '{{coupon.amount}}', 'Discount amount' ),
-					array( '{{coupon.expiry}}', 'Expiry' ),
-					array( '{{coupon.description}}', 'Description' ),
-					array( '{{coupon.min_spend}}', 'Minimum spend' ),
+					array( '{{coupon.code}}', __( 'Coupon code', 'easy-email-builder-lite' ) ),
+					array( '{{coupon.amount}}', __( 'Discount amount', 'easy-email-builder-lite' ) ),
+					array( '{{coupon.expiry}}', __( 'Expiry', 'easy-email-builder-lite' ) ),
+					array( '{{coupon.description}}', __( 'Description', 'easy-email-builder-lite' ) ),
+					array( '{{coupon.min_spend}}', __( 'Minimum spend', 'easy-email-builder-lite' ) ),
 				),
 			),
 			array(
-				'group' => 'Shipping',
+				'key'   => 'Shipping',
+				'group' => __( 'Shipping', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{shipping.method}}', 'Method' ),
-					array( '{{shipping.address}}', 'Address' ),
-					array( '{{shipping.cost}}', 'Cost' ),
-					array( '{{shipping.tracking_url}}', 'Tracking URL' ),
+					array( '{{shipping.method}}', __( 'Method', 'easy-email-builder-lite' ) ),
+					array( '{{shipping.address}}', __( 'Address', 'easy-email-builder-lite' ) ),
+					array( '{{shipping.cost}}', __( 'Cost', 'easy-email-builder-lite' ) ),
+					array( '{{shipping.tracking_url}}', __( 'Tracking URL', 'easy-email-builder-lite' ) ),
 				),
 			),
 			array(
-				'group' => 'Billing',
+				'key'   => 'Billing',
+				'group' => __( 'Billing', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{billing.address}}', 'Address' ),
+					array( '{{billing.address}}', __( 'Address', 'easy-email-builder-lite' ) ),
 				),
 			),
 			array(
-				'group' => 'Payment',
+				'key'   => 'Payment',
+				'group' => __( 'Payment', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{payment.method}}', 'Method' ),
-					array( '{{payment.last4}}', 'Card last 4' ),
+					array( '{{payment.method}}', __( 'Method', 'easy-email-builder-lite' ) ),
+					array( '{{payment.last4}}', __( 'Card last 4', 'easy-email-builder-lite' ) ),
 				),
 			),
 			array(
-				'group' => 'Site',
+				'key'   => 'Site',
+				'group' => __( 'Site', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{site.name}}', 'Site name' ),
-					array( '{{site.url}}', 'Site URL' ),
-					array( '{{site.year}}', 'Current year' ),
-					array( '{{unsubscribe.url}}', 'Unsubscribe URL' ),
+					array( '{{site.name}}', __( 'Site name', 'easy-email-builder-lite' ) ),
+					array( '{{site.url}}', __( 'Site URL', 'easy-email-builder-lite' ) ),
+					array( '{{site.year}}', __( 'Current year', 'easy-email-builder-lite' ) ),
+					array( '{{unsubscribe.url}}', __( 'Unsubscribe URL', 'easy-email-builder-lite' ) ),
 				),
 			),
 			array(
-				'group' => 'Store',
+				'key'   => 'Store',
+				'group' => __( 'Store', 'easy-email-builder-lite' ),
 				'tags'  => array(
-					array( '{{store.name}}', 'Store name' ),
-					array( '{{store.address}}', 'Store address' ),
-					array( '{{store.phone}}', 'Store phone' ),
-					array( '{{store.email}}', 'Store email' ),
+					array( '{{store.name}}', __( 'Store name', 'easy-email-builder-lite' ) ),
+					array( '{{store.address}}', __( 'Store address', 'easy-email-builder-lite' ) ),
+					array( '{{store.phone}}', __( 'Store phone', 'easy-email-builder-lite' ) ),
+					array( '{{store.email}}', __( 'Store email', 'easy-email-builder-lite' ) ),
 				),
 			),
 		);
@@ -180,7 +190,7 @@ class EEBLite_Merge_Tags {
 		);
 
 		foreach ( $groups as $index => $group ) {
-			$label = isset( $group['group'] ) ? $group['group'] : '';
+			$label = isset( $group['key'] ) ? $group['key'] : '';
 
 			$groups[ $index ]['source'] = isset( $sources[ $label ] ) ? $sources[ $label ] : 'general';
 		}
@@ -211,6 +221,17 @@ class EEBLite_Merge_Tags {
 	}
 
 	/**
+	 * Unsubscribe address from Branding. It is empty until the site owner sets one.
+	 *
+	 * @return string
+	 */
+	private static function unsubscribe_url() {
+		$branding = EEBLite_Branding::get_branding();
+		$url      = trim( (string) $branding['unsub_url'] );
+		return false === strpos( $url, '{{' ) ? esc_url_raw( $url ) : '';
+	}
+
+	/**
 	 * Builds the default site-level merge-tag context.
 	 *
 	 * Provides default values for site, store, and unsubscribe tags without
@@ -234,7 +255,7 @@ class EEBLite_Merge_Tags {
 				'email'   => get_bloginfo( 'admin_email' ),
 			),
 			'unsubscribe' => array(
-				'url' => home_url( '/unsubscribe' ),
+				'url' => self::unsubscribe_url(),
 			),
 		);
 		return apply_filters( 'eeblite_merge_tag_context', $context );
