@@ -2,6 +2,8 @@
 
 Design emails with drag and drop, then use them for WooCommerce, Contact Form 7 and WordPress account emails.
 
+![Version](https://img.shields.io/badge/version-1.0.0-blue) ![WordPress](https://img.shields.io/badge/WordPress-5.8%2B-21759b) ![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4) ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
+
 **Contributors:** [creedally](https://profiles.wordpress.org/creedally/)  
 **Tags:** email builder, email templates, woocommerce emails, contact form 7, html email  
 **Requires at least:** 5.8  
@@ -134,53 +136,3 @@ No. Your templates and settings stay in the database.
 ### 1.0.0
 
 First release.
-
-## Development
-
-Node.js and npm are needed to rebuild the assets.
-
-```bash
-npm install
-npm run build
-```
-
-| Path | Contents |
-| --- | --- |
-| `includes/` | PHP classes |
-| `templates/` | Admin screens and the WooCommerce email template |
-| `assets/js/` | JavaScript source |
-| `assets/scss/` | Style source |
-| `assets/build/` | Built files loaded by WordPress; do not edit by hand |
-
-### Render a template in PHP
-
-```php
-$html = eeblite_render_template(
-	$template_id,
-	array(
-		'customer' => array( 'first_name' => 'Jane' ),
-	)
-);
-
-wp_mail( 'jane@example.com', 'Hello', $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
-```
-
-For a WooCommerce order, build the values from the order:
-
-```php
-$context = EEBLite_WooCommerce::build_context( array( 'order' => $order ) );
-$html    = eeblite_render_template( $template_id, $context );
-```
-
-### Filters
-
-| Filter | Changes |
-| --- | --- |
-| `eeblite_merge_tag_groups` | Tags listed in the builder |
-| `eeblite_merge_tag_context` | Values used to fill tags |
-| `eeblite_sample_context` | Sample values used in the preview |
-| `eeblite_evaluate_condition` | Result of a display condition |
-| `eeblite_store_data` | WooCommerce store details |
-| `eeblite_store_phone` | Store phone number |
-| `eeblite_shipping_tracking_url` | Tracking link for an order |
-| `eeblite_rate_limit` | Preview request limit, as `array( requests, seconds )` |
