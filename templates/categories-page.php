@@ -52,7 +52,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 $eeblite_view_args = array_filter(
 	array(
-		'eeblite_status' => $is_trash ? 'trash' : '',
+		'eb_status' => $is_trash ? 'trash' : '',
 		's'              => rawurlencode( $search ),
 	)
 );
@@ -99,7 +99,7 @@ if ( $is_trash ) {
 	<form class="search-form wp-clearfix" method="get">
 		<input type="hidden" name="page" value="<?php echo esc_attr( EEBLite_Categories::PAGE_SLUG ); ?>">
 		<?php if ( $is_trash ) : ?>
-			<input type="hidden" name="eeblite_status" value="trash">
+			<input type="hidden" name="eb_status" value="trash">
 		<?php endif; ?>
 		<p class="search-box">
 			<label class="screen-reader-text" for="eeblite-category-search"><?php esc_html_e( 'Search categories', 'easy-email-builder-lite' ); ?></label>
@@ -138,7 +138,7 @@ if ( $is_trash ) {
 		<div id="col-right"><div class="col-wrap">
 			<ul class="subsubsub">
 				<li><a href="<?php echo esc_url( EEBLite_Categories::url() ); ?>"<?php echo $is_trash ? '' : ' class="current" aria-current="page"'; ?>><?php esc_html_e( 'All', 'easy-email-builder-lite' ); ?> <span class="count">(<?php echo esc_html( number_format_i18n( count( $active ) ) ); ?>)</span></a> |</li>
-				<li><a href="<?php echo esc_url( EEBLite_Categories::url( array( 'eeblite_status' => 'trash' ) ) ); ?>"<?php echo $is_trash ? ' class="current" aria-current="page"' : ''; ?>><?php esc_html_e( 'Trash', 'easy-email-builder-lite' ); ?> <span class="count">(<?php echo esc_html( number_format_i18n( $trash_count ) ); ?>)</span></a></li>
+				<li><a href="<?php echo esc_url( EEBLite_Categories::url( array( 'eb_status' => 'trash' ) ) ); ?>"<?php echo $is_trash ? ' class="current" aria-current="page"' : ''; ?>><?php esc_html_e( 'Trash', 'easy-email-builder-lite' ); ?> <span class="count">(<?php echo esc_html( number_format_i18n( $trash_count ) ); ?>)</span></a></li>
 			</ul>
 			<br class="clear">
 			<form class="eb-bulk-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -187,7 +187,7 @@ if ( $is_trash ) {
 						$eeblite_edit                         = EEBLite_Categories::url( array( 'edit' => $eeblite_id ) );
 						$eeblite_view_url                     = add_query_arg(
 							array(
-								'page' => 'eeblite-templates',
+								'page' => EEBLite_Admin::page_slug( 'eb-templates' ),
 								'cat'  => rawurlencode( $eeblite_name ),
 							),
 							admin_url( 'admin.php' )

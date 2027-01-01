@@ -60,16 +60,16 @@ if ( $eeblite_is_trash ) {
 ?>
 <div class="wrap">
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'Email Templates', 'easy-email-builder-lite' ); ?></h1>
-	<a href="<?php echo esc_url( admin_url( 'admin.php?page=eeblite-builder' ) ); ?>" class="page-title-action"><?php esc_html_e( 'Add New', 'easy-email-builder-lite' ); ?></a>
-	<a href="<?php echo esc_url( admin_url( 'admin.php?page=eeblite-builder&import=1' ) ); ?>" class="page-title-action"><?php esc_html_e( 'Import HTML', 'easy-email-builder-lite' ); ?></a>
+	<a href="<?php echo esc_url( EEBLite_Admin::page_url( 'eb-builder' ) ); ?>" class="page-title-action"><?php esc_html_e( 'Add New', 'easy-email-builder-lite' ); ?></a>
+	<a href="<?php echo esc_url( EEBLite_Admin::page_url( 'eb-builder', array( 'import' => 1 ) ) ); ?>" class="page-title-action"><?php esc_html_e( 'Import HTML', 'easy-email-builder-lite' ); ?></a>
 	<hr class="wp-header-end">
 	<?php EEBLite_Admin::print_list_notice(); ?>
-	<?php EEBLite_Admin::print_status_views( 'eeblite-templates', EEBLITE_POST_TYPE ); ?>
+	<?php EEBLite_Admin::print_status_views( 'eb-templates', EEBLITE_POST_TYPE ); ?>
 
 	<form method="get" style="margin:16px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-		<input type="hidden" name="page" value="eeblite-templates">
+		<input type="hidden" name="page" value="<?php echo esc_attr( EEBLite_Admin::page_slug( 'eb-templates' ) ); ?>">
 		<?php if ( $eeblite_is_trash ) : ?>
-			<input type="hidden" name="eeblite_status" value="trash">
+			<input type="hidden" name="eb_status" value="trash">
 		<?php endif; ?>
 		<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Search templates…', 'easy-email-builder-lite' ); ?>" style="min-width:240px;">
 		<select name="cat">
@@ -81,7 +81,7 @@ if ( $eeblite_is_trash ) {
 		</select>
 		<button class="button"><?php esc_html_e( 'Filter', 'easy-email-builder-lite' ); ?></button>
 		<?php if ( $search || $category ) : ?>
-			<a class="button-link" href="<?php echo esc_url( admin_url( 'admin.php?page=eeblite-templates' . ( $eeblite_is_trash ? '&eeblite_status=trash' : '' ) ) ); ?>"><?php esc_html_e( 'Clear', 'easy-email-builder-lite' ); ?></a>
+			<a class="button-link" href="<?php echo esc_url( EEBLite_Admin::page_url( 'eb-templates', $eeblite_is_trash ? array( 'eb_status' => 'trash' ) : array() ) ); ?>"><?php esc_html_e( 'Clear', 'easy-email-builder-lite' ); ?></a>
 		<?php endif; ?>
 	</form>
 
@@ -120,7 +120,7 @@ if ( $eeblite_is_trash ) {
 						$eeblite_cat_name = empty( $eeblite_cats ) ? '—' : implode( ', ', $eeblite_cats );
 						$eeblite_tpl_data = json_decode( $eeblite_post->post_content, true );
 						$eeblite_is_html  = is_array( $eeblite_tpl_data ) && isset( $eeblite_tpl_data['mode'] ) && 'html' === $eeblite_tpl_data['mode'];
-						$eeblite_edit_url = admin_url( 'admin.php?page=eeblite-builder&template_id=' . $eeblite_post->ID );
+						$eeblite_edit_url = EEBLite_Admin::page_url( 'eb-builder', array( 'template_id' => $eeblite_post->ID ) );
 						$eeblite_dup_url  = wp_nonce_url( admin_url( 'admin-post.php?action=eeblite_duplicate_template&id=' . $eeblite_post->ID ), 'eeblite_duplicate_template' );
 						$eeblite_del_url  = wp_nonce_url( admin_url( 'admin-post.php?action=eeblite_delete_template&id=' . $eeblite_post->ID ), 'eeblite_delete_template' );
 						?>
@@ -146,8 +146,8 @@ if ( $eeblite_is_trash ) {
 								<div class="eb-row-actions">
 								<?php if ( $eeblite_is_trash ) : ?>
 									<?php
-									$eeblite_restore_url = wp_nonce_url( admin_url( 'admin-post.php?action=eeblite_restore_template&eeblite_status=trash&id=' . $eeblite_post->ID ), 'eeblite_restore_template' );
-									$eeblite_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=eeblite_purge_template&eeblite_status=trash&id=' . $eeblite_post->ID ), 'eeblite_purge_template' );
+									$eeblite_restore_url = wp_nonce_url( admin_url( 'admin-post.php?action=eeblite_restore_template&eb_status=trash&id=' . $eeblite_post->ID ), 'eeblite_restore_template' );
+									$eeblite_purge_url   = wp_nonce_url( admin_url( 'admin-post.php?action=eeblite_purge_template&eb_status=trash&id=' . $eeblite_post->ID ), 'eeblite_purge_template' );
 									?>
 									<a class="button button-small eb-icon-btn" href="<?php echo esc_url( $eeblite_restore_url ); ?>" title="<?php esc_attr_e( 'Restore', 'easy-email-builder-lite' ); ?>" aria-label="<?php esc_attr_e( 'Restore', 'easy-email-builder-lite' ); ?>"><span class="dashicons dashicons-undo"></span></a>
 									<a class="button button-small eb-icon-btn eb-icon-btn-danger" href="<?php echo esc_url( $eeblite_purge_url ); ?>" data-confirm="<?php echo esc_attr__( 'Permanently delete this template? This cannot be undone.', 'easy-email-builder-lite' ); ?>" title="<?php esc_attr_e( 'Delete permanently', 'easy-email-builder-lite' ); ?>" aria-label="<?php esc_attr_e( 'Delete permanently', 'easy-email-builder-lite' ); ?>"><span class="dashicons dashicons-trash"></span></a>

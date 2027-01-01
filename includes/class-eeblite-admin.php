@@ -23,6 +23,7 @@ class EEBLite_Admin {
 	 */
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
+		add_action( 'admin_init', array( $this, 'redirect_legacy_page' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_post_eeblite_delete_template', array( $this, 'handle_delete' ) );
 		add_action( 'admin_post_eeblite_duplicate_template', array( $this, 'handle_duplicate' ) );
@@ -103,7 +104,7 @@ class EEBLite_Admin {
 	 */
 	public static function is_trash_view() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view flag.
-		return isset( $_GET['eeblite_status'] ) && 'trash' === sanitize_key( wp_unslash( $_GET['eeblite_status'] ) );
+		return isset( $_GET['eb_status'] ) && 'trash' === sanitize_key( wp_unslash( $_GET['eb_status'] ) );
 	}
 
 	/**
@@ -116,10 +117,10 @@ class EEBLite_Admin {
 	public static function print_status_views( $page, $post_type ) {
 		$counts = wp_count_posts( $post_type );
 		$trash  = self::is_trash_view();
-		$url    = admin_url( 'admin.php?page=' . $page );
+		$url    = EEBLite_Admin::page_url( $page );
 		$views  = array(
 			array( $url, __( 'All', 'easy-email-builder-lite' ), isset( $counts->publish ) ? (int) $counts->publish : 0, ! $trash ),
-			array( add_query_arg( 'eeblite_status', 'trash', $url ), __( 'Trash', 'easy-email-builder-lite' ), isset( $counts->trash ) ? (int) $counts->trash : 0, $trash ),
+			array( add_query_arg( 'eb_status', 'trash', $url ), __( 'Trash', 'easy-email-builder-lite' ), isset( $counts->trash ) ? (int) $counts->trash : 0, $trash ),
 		);
 		echo '<ul class="subsubsub">';
 		foreach ( $views as $i => $view ) {
@@ -178,7 +179,7 @@ class EEBLite_Admin {
 	 *
 	 * @return array{active: bool, editUrl: string}
 	 */
-	private static function pro_status() {
+	public static function pro_status() {
 		$default = array(
 			'state'   => '',
 			'editUrl' => '',
@@ -191,10 +192,49 @@ class EEBLite_Admin {
 		 */
 		$status = apply_filters( 'eeblite_pro_status', $default );
 		$status = array_merge( $default, is_array( $status ) ? array_intersect_key( $status, $default ) : array() );
+		$pro_plugin_active = class_exists( 'EB_Shared_Storage' ) || class_exists( 'EB_Post_Type' );
 		return array(
-			'active'  => 'active' === $status['state'],
+			'active'  => $pro_plugin_active || 'active' === $status['state'],
 			'editUrl' => esc_url_raw( $status['editUrl'] ),
 		);
+	}
+
+	/**
+	 * Returns the admin page slug to use when Pro is active.
+	 */
+	public static function page_slug( $lite_slug ) {
+		$map = array(
+			'eeblite-templates'      => 'eb-templates',
+			'eeblite-builder'        => 'eb-builder',
+			'eeblite-categories'     => 'eb-categories',
+			'eeblite-branding'       => 'eb-branding',
+			'eeblite-email-settings' => 'eb-email-settings',
+		);
+
+		return isset( $map[ $lite_slug ] ) ? $map[ $lite_slug ] : $lite_slug;
+	}
+
+	/**
+	 * Returns an admin URL for a Lite page, using the Pro equivalent when installed.
+	 */
+	public static function page_url( $lite_slug, $args = array() ) {
+		$args = array_merge( array( 'page' => self::page_slug( $lite_slug ) ), $args );
+		return add_query_arg( $args, admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * Redirects old Lite admin URLs to the eb-* routes.
+	 */
+	public function redirect_legacy_page() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only redirect selection.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		// phpcs:enable
+		$target = self::page_slug( $page );
+		if ( $target === $page ) {
+			return;
+		}
+		wp_safe_redirect( add_query_arg( array_merge( $_GET, array( 'page' => $target ) ), admin_url( 'admin.php' ) ) );
+		exit;
 	}
 
 	/**
@@ -224,33 +264,37 @@ class EEBLite_Admin {
 	 * @return void
 	 */
 	public function register_menu() {
+		if ( self::pro_status()['active'] ) {
+			return;
+		}
+
 		$cap = current_user_can( 'manage_options' ) ? 'manage_options' : EEBLITE_CAPABILITY;
 
 		add_menu_page(
 			__( 'Email Templates', 'easy-email-builder-lite' ),
 			__( 'Email Templates', 'easy-email-builder-lite' ),
 			$cap,
-			'eeblite-templates',
+			'eb-templates',
 			array( $this, 'render_list_page' ),
 			self::menu_icon(),
 			26
 		);
 
 		add_submenu_page(
-			'eeblite-templates',
+			'eb-templates',
 			__( 'All Templates', 'easy-email-builder-lite' ),
 			__( 'All Templates', 'easy-email-builder-lite' ),
 			$cap,
-			'eeblite-templates',
+			'eb-templates',
 			array( $this, 'render_list_page' )
 		);
 
 		add_submenu_page(
-			'eeblite-templates',
+			'eb-templates',
 			__( 'Builder', 'easy-email-builder-lite' ),
 			__( 'Add New', 'easy-email-builder-lite' ),
 			$cap,
-			'eeblite-builder',
+			'eb-builder',
 			array( $this, 'render_builder_page' )
 		);
 	}
@@ -269,7 +313,7 @@ class EEBLite_Admin {
 		unset( $hook );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen detection, not a state-changing action.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		if ( ! in_array( $page, array( 'eeblite-builder', 'eeblite-templates', EEBLite_Categories::PAGE_SLUG ), true ) ) {
+		if ( ! in_array( $page, array( 'eb-builder', 'eb-templates', EEBLite_Categories::PAGE_SLUG ), true ) ) {
 			return;
 		}
 
@@ -288,7 +332,7 @@ class EEBLite_Admin {
 
 		wp_enqueue_style( 'eeblite-builder', EEBLITE_PLUGIN_URL . $css_rel, array(), filemtime( $css_path ) );
 
-		if ( 'eeblite-builder' !== $page ) {
+		if ( 'eb-builder' !== $page ) {
 
 			$settings_js    = 'assets/build/js/eb-settings.js';
 			$settings_css   = 'assets/build/js/eb-settings.css';
@@ -391,7 +435,7 @@ class EEBLite_Admin {
 				'wpSource'         => $wp_source,
 				'initialData'      => $initial,
 				'mergeTags'        => $merge_tags,
-				'listUrl'          => admin_url( 'admin.php?page=eeblite-templates' ),
+				'listUrl'          => esc_url_raw( self::page_url( 'eb-templates' ) ),
 				'placeholderImage' => EEBLITE_PLUGIN_URL . 'assets/images/placeholder.svg',
 				'brokenImage'      => EEBLITE_PLUGIN_URL . 'assets/images/broken.svg',
 				'branding'         => $branding,
@@ -509,7 +553,7 @@ class EEBLite_Admin {
 		$notice = self::apply_template_action( $action, $id ) ? $success : $failure;
 		$url    = self::list_url( $notice, $id );
 		if ( self::is_trash_view() ) {
-			$url = add_query_arg( 'eeblite_status', 'trash', $url );
+			$url = add_query_arg( 'eb_status', 'trash', $url );
 		}
 		wp_safe_redirect( $url );
 		exit;
@@ -541,7 +585,7 @@ class EEBLite_Admin {
 		);
 		$url  = self::list_url( $count && isset( $done[ $action ] ) ? $done[ $action ] : 'bulk_failed', 0, $count );
 		if ( 'restore' === $action || 'purge' === $action ) {
-			$url = add_query_arg( 'eeblite_status', 'trash', $url );
+			$url = add_query_arg( 'eb_status', 'trash', $url );
 		}
 		wp_safe_redirect( $url );
 		exit;
@@ -556,7 +600,7 @@ class EEBLite_Admin {
 	 * @return string
 	 */
 	private static function list_url( $notice = '', $id = 0, $count = 0 ) {
-		$args = array( 'page' => 'eeblite-templates' );
+		$args = array( 'page' => self::page_slug( 'eb-templates' ) );
 		if ( '' !== $notice ) {
 			$args['eeblite_notice'] = $notice;
 			$args['eeblite_id']     = absint( $id );
@@ -614,7 +658,7 @@ class EEBLite_Admin {
 		if ( 'trashed' === $notice && $id && EEBLITE_POST_TYPE === get_post_type( $id ) && 'trash' === get_post_status( $id ) ) {
 			$link = ' <a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=eeblite_restore_template&id=' . $id ), 'eeblite_restore_template' ) ) . '">' . esc_html__( 'Undo', 'easy-email-builder-lite' ) . '</a>';
 		} elseif ( 'duplicated' === $notice && $id && EEBLITE_POST_TYPE === get_post_type( $id ) ) {
-			$link = ' <a href="' . esc_url( admin_url( 'admin.php?page=eeblite-builder&template_id=' . $id ) ) . '">' . esc_html__( 'Edit the copy', 'easy-email-builder-lite' ) . '</a>';
+			$link = ' <a href="' . esc_url( self::page_url( 'eb-builder', array( 'template_id' => $id ) ) ) . '">' . esc_html__( 'Edit the copy', 'easy-email-builder-lite' ) . '</a>';
 		}
 		echo '<div class="notice notice-' . esc_attr( $messages[ $notice ][0] ) . ' is-dismissible"><p>' . esc_html( $messages[ $notice ][1] ) . wp_kses_post( $link ) . '</p></div>';
 	}
