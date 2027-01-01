@@ -41,7 +41,7 @@ class EEBLite_Branding {
 	 *
 	 * @var string
 	 */
-	const PAGE_SLUG = 'eeblite-branding';
+	const PAGE_SLUG = 'eb-branding';
 
 	/**
 	 * Initializes branding settings hooks.
@@ -108,8 +108,11 @@ class EEBLite_Branding {
 	 * @return void
 	 */
 	public function register_menu() {
+		if ( EEBLite_Admin::pro_status()['active'] ) {
+			return;
+		}
 		add_submenu_page(
-			'eeblite-templates',
+			'eb-templates',
 			__( 'Branding', 'easy-email-builder-lite' ),
 			__( 'Branding', 'easy-email-builder-lite' ),
 			'manage_options',

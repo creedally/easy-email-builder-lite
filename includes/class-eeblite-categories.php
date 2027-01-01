@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class EEBLite_Categories {
 
-	const PAGE_SLUG  = 'eeblite-categories';
+	const PAGE_SLUG  = 'eb-categories';
 	const TRASH_META = 'eeblite_trashed';
 	const PER_PAGE   = 50;
 
@@ -173,8 +173,11 @@ class EEBLite_Categories {
 	 * @return void
 	 */
 	public function register_menu() {
+		if ( EEBLite_Admin::pro_status()['active'] ) {
+			return;
+		}
 		add_submenu_page(
-			'eeblite-templates',
+			'eb-templates',
 			__( 'Template Categories', 'easy-email-builder-lite' ),
 			__( 'Categories', 'easy-email-builder-lite' ),
 			current_user_can( 'manage_options' ) ? 'manage_options' : EEBLITE_CAPABILITY,
@@ -190,7 +193,7 @@ class EEBLite_Categories {
 	 * @return string
 	 */
 	public static function url( $args = array() ) {
-		return add_query_arg( array_merge( array( 'page' => self::PAGE_SLUG ), $args ), admin_url( 'admin.php' ) );
+		return EEBLite_Admin::page_url( self::PAGE_SLUG, $args );
 	}
 
 	/**
@@ -417,7 +420,7 @@ class EEBLite_Categories {
 		if ( 'trash' === $task ) {
 			$args['eeblite_id'] = $id;
 		} else {
-			$args['eeblite_status'] = 'trash';
+			$args['eb_status'] = 'trash';
 		}
 		self::redirect( $done ? 'category_' . $task : 'category_failed', $args );
 	}
@@ -441,7 +444,7 @@ class EEBLite_Categories {
 		}
 		$args = array( 'eeblite_count' => $count );
 		if ( 'trash' !== $task ) {
-			$args['eeblite_status'] = 'trash';
+			$args['eb_status'] = 'trash';
 		}
 		self::redirect( $count ? 'category_' . $task : 'category_failed', $args );
 	}
@@ -492,7 +495,7 @@ class EEBLite_Categories {
 		if ( 'category_trash' === $notice && $id && self::is_trashed( $id ) ) {
 			$link = ' <a href="' . esc_url( self::action_url( 'restore', $id ) ) . '">' . esc_html__( 'Undo', 'easy-email-builder-lite' ) . '</a>';
 		} elseif ( 'category_in_trash' === $notice ) {
-			$link = ' <a href="' . esc_url( self::url( array( 'eeblite_status' => 'trash' ) ) ) . '">' . esc_html__( 'View trash', 'easy-email-builder-lite' ) . '</a>';
+			$link = ' <a href="' . esc_url( self::url( array( 'eb_status' => 'trash' ) ) ) . '">' . esc_html__( 'View trash', 'easy-email-builder-lite' ) . '</a>';
 		}
 		echo '<div class="notice notice-' . esc_attr( $messages[ $notice ][0] ) . ' is-dismissible"><p>' . esc_html( $messages[ $notice ][1] ) . wp_kses_post( $link ) . '</p></div>';
 	}

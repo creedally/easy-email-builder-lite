@@ -48,7 +48,7 @@ class EEBLite_Email_Settings {
 	 *
 	 * @var string
 	 */
-	const PAGE_SLUG = 'eeblite-email-settings';
+	const PAGE_SLUG = 'eb-email-settings';
 
 	/**
 	 * Registers hooks for the email settings administration screen.
@@ -100,7 +100,7 @@ class EEBLite_Email_Settings {
 	 * @return string
 	 */
 	public static function settings_url() {
-		return add_query_arg( array( 'page' => self::PAGE_SLUG ), admin_url( 'admin.php' ) );
+		return EEBLite_Admin::page_url( self::PAGE_SLUG );
 	}
 
 	/**
@@ -315,8 +315,11 @@ class EEBLite_Email_Settings {
 	 * @return void
 	 */
 	public function register_menu() {
+		if ( EEBLite_Admin::pro_status()['active'] ) {
+			return;
+		}
 		add_submenu_page(
-			'eeblite-templates',
+			'eb-templates',
 			__( 'Email Template Settings', 'easy-email-builder-lite' ),
 			__( 'Settings', 'easy-email-builder-lite' ),
 			'manage_options',
@@ -387,13 +390,13 @@ class EEBLite_Email_Settings {
 	 * @return string
 	 */
 	public static function builder_url( $template_id = 0 ) {
-		$args = array( 'page' => 'eeblite-builder' );
+		$args = array();
 
 		if ( $template_id ) {
 			$args['template_id'] = $template_id;
 		}
 
-		return add_query_arg( $args, admin_url( 'admin.php' ) );
+		return EEBLite_Admin::page_url( 'eb-builder', $args );
 	}
 
 	/**

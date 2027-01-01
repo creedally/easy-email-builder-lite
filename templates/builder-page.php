@@ -38,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 	<div class="topbar-actions">
-		<a class="btn" href="<?php echo esc_url( admin_url( 'admin.php?page=eeblite-templates' ) ); ?>">&larr; <?php esc_html_e( 'All templates', 'easy-email-builder-lite' ); ?></a>
+		<a class="btn" href="<?php echo esc_url( EEBLite_Admin::page_url( 'eb-templates' ) ); ?>">&larr; <?php esc_html_e( 'All templates', 'easy-email-builder-lite' ); ?></a>
 		<button class="btn" id="templatesBtn" title="<?php esc_attr_e( 'Start from a ready-made template', 'easy-email-builder-lite' ); ?>" aria-label="<?php esc_attr_e( 'Start from a ready-made template', 'easy-email-builder-lite' ); ?>">
 		<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
 		</button>
